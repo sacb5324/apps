@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gastos</title>
+<meta name="theme-color" content="#0A0A11">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gastos">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{color-scheme:dark;--bg:#0A0A11;--surf:#14141E;--rise:#1D1D2A;--line:#2C2C3D;--ink:#F2F2F8;--mute:#9A9AB2;--vio:#A78BFA;--vio2:#7C5CF0;--blu:#4DA3FF;--ok:#34D399;--warn:#FBBF24;--bad:#F87171;--r:16px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+body{min-height:100dvh;background:radial-gradient(120% 50% at 50% -10%,rgba(124,92,240,.20),transparent 60%),radial-gradient(80% 40% at 100% 0,rgba(77,163,255,.10),transparent 60%),var(--bg);background-attachment:fixed}
+header.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));background:rgba(10,10,17,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header.top img{width:34px;height:34px;border-radius:9px}
+header.top h1{font-size:20px;margin:0;font-weight:800;letter-spacing:.2px}
+header.top .sp{flex:1}
+main{max-width:760px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left)) calc(110px + env(safe-area-inset-bottom))}
+h2{font-size:22px;margin:22px 0 10px;font-weight:800}
+h3{font-size:17px;margin:16px 0 8px}
+p{margin:6px 0}
+.mute{color:var(--mute)}.small{font-size:14px}.tiny{font-size:13px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.row{display:flex;align-items:center;gap:10px}.wrap{flex-wrap:wrap}.grow{flex:1}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.stack>*+*{margin-top:10px}
+button,.btn{font:inherit;font-weight:700;min-height:46px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--rise);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.45;pointer-events:none}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--blu);outline-offset:2px}
+.pri{background:linear-gradient(135deg,var(--vio2),#3D7BFF);border-color:transparent;color:#fff}
+.ghost{background:transparent}
+.danger{color:var(--bad)}
+.big{min-height:60px;font-size:18px;border-radius:16px;width:100%}
+.ico{min-width:46px;padding:0}
+label.f{display:block;font-size:14px;color:var(--mute);margin:12px 0 5px;font-weight:600}
+input,select,textarea{font:inherit;font-size:16px;width:100%;min-height:48px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:80px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--rise);font-weight:700;font-size:15px}
+.chip.on{background:rgba(167,139,250,.18);border-color:var(--vio);color:#fff}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:13px;font-weight:700;background:var(--rise);color:var(--mute);white-space:nowrap}
+.pill.ok{background:rgba(52,211,153,.15);color:var(--ok)}.pill.warn{background:rgba(251,191,36,.15);color:var(--warn)}.pill.bad{background:rgba(248,113,113,.15);color:var(--bad)}.pill.vio{background:rgba(167,139,250,.16);color:var(--vio)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.hidden{display:none!important}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;transition:.25s;background:#fff;color:#000;font-weight:700;padding:12px 18px;border-radius:999px;z-index:90;max-width:90vw;text-align:center;pointer-events:none}
+#toast.on{opacity:1;transform:translateX(-50%)}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:620px;max-height:92dvh;overflow:auto;background:var(--surf);border:1px solid var(--line);border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.sheet-bg{align-items:center}.sheet{border-radius:20px}}
+.sheet h3{margin-top:0;font-size:20px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:rgba(14,14,22,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{border:0;background:none;border-radius:0;min-height:62px;flex-direction:column;gap:3px;font-size:12px;color:var(--mute)}
+nav.tabs button.on{color:var(--vio)}
+nav.tabs svg{width:24px;height:24px}
+.empty{text-align:center;padding:34px 16px;color:var(--mute)}
+.bar{height:10px;border-radius:99px;background:var(--rise);overflow:hidden}.bar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--vio2),var(--blu))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.stack>button,.stack>.btn{width:100%}
+
+.mhead{display:flex;align-items:center;gap:8px;margin:4px 0 12px}
+.mhead h2{margin:0;flex:1;text-align:center;text-transform:capitalize}
+.tot{font-size:34px;font-weight:800;line-height:1.1}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;margin:8px 0;font-size:15px}
+.mrow .bar{grid-column:1/-1;height:8px}
+.day{margin:16px 2px 6px;font-size:14px;font-weight:700;color:var(--mute);display:flex;justify-content:space-between}
+.g{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;padding:10px 12px;min-height:72px;font-weight:400;justify-content:stretch}
+.g .th{width:52px;height:52px;border-radius:12px;object-fit:cover;background:var(--rise);display:flex;align-items:center;justify-content:center;color:var(--mute)}
+.g .n{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g .m{font-weight:800;text-align:right}
+.fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(78px + env(safe-area-inset-bottom));z-index:35;min-height:58px;border-radius:999px;padding:0 22px;font-size:17px;box-shadow:0 8px 26px rgba(124,92,240,.45)}
+.medios .chip{min-height:52px;font-size:16px;padding:0 18px}
+.step{font-size:13px;font-weight:800;color:var(--vio);letter-spacing:.3px;margin-top:14px}
+.prevfoto{width:100%;max-height:34vh;object-fit:contain;border-radius:12px;background:#000;margin-top:6px}
+.reading{display:flex;align-items:center;gap:12px;padding:14px;border-radius:12px;background:var(--rise);margin-top:10px}
+.spin{width:26px;height:26px;border-radius:50%;border:3px solid rgba(255,255,255,.15);border-top-color:var(--vio);animation:sp .9s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.src{font-size:12px}
+.search{margin-bottom:6px}
+</style>
+</head>
+<body>
+<header class="top"><img src="icon-192.png" alt=""><h1>Gastos</h1><span class="sp"></span>
+<button id="bInst" class="hidden" style="min-height:40px;font-size:14px">Instalar app</button></header>
+<main id="main"></main>
+<button class="pri fab" id="bNew">＋ Nuevo gasto</button>
+<nav class="tabs" id="tabs"></nav>
+<input type="file" id="fCam" accept="image/*" capture="environment" class="hidden">
+<input type="file" id="fGal" accept="image/*" multiple class="hidden">
+<input type="file" id="fImp" accept="application/json,.json" class="hidden">
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+/* Base común: utilidades, base de datos en el equipo, instalación y modo sin internet */
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+};
+const pad2 = n => String(n).padStart(2, '0');
+const ymd = d => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+const hoy = () => ymd(new Date());
+const parseYmd = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1); };
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const MES3 = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const fechaCorta = s => { const d = parseYmd(s); return d.getDate() + ' ' + MES3[d.getMonth()] + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : ''); };
+const soles = (n, mon) => (mon === 'USD' ? 'US$ ' : 'S/ ') + (Number(n) || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const tick = () => new Promise(r => setTimeout(r, 0));
+
+let _tt;
+function toast(m, ms) { const t = $('toast'); if (!t) return; t.textContent = m; t.classList.add('on'); clearTimeout(_tt); _tt = setTimeout(() => t.classList.remove('on'), ms || 2400); }
+
+/* hoja inferior (diálogo) */
+function sheet(html, onMount) {
+  const bg = document.createElement('div'); bg.className = 'sheet-bg';
+  bg.innerHTML = '<div class="sheet" role="dialog" aria-modal="true">' + html + '</div>';
+  const close = () => { bg.remove(); document.removeEventListener('keydown', key); };
+  const key = e => { if (e.key === 'Escape') close(); };
+  bg.addEventListener('click', e => { if (e.target === bg || e.target.closest('[data-close]')) close(); });
+  document.addEventListener('keydown', key);
+  document.body.appendChild(bg);
+  if (onMount) onMount(bg.firstChild, close);
+  return close;
+}
+function confirmar(msg, si, fn) {
+  sheet('<h3>' + esc(msg) + '</h3><div class="grid2" style="margin-top:16px"><button data-close>Cancelar</button><button class="pri" id="cfOk">' + esc(si || 'Sí') + '</button></div>',
+    (el, close) => { el.querySelector('#cfOk').onclick = () => { close(); fn(); }; });
+}
+
+/* IndexedDB sencilla: tablas con clave 'id' */
+function DBX(name, stores, ver) {
+  let p;
+  const open = () => p || (p = new Promise((res, rej) => {
+    const r = indexedDB.open(name, ver || 1);
+    r.onupgradeneeded = () => { stores.forEach(s => { if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s, { keyPath: 'id' }); }); };
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  }));
+  const tx = async (s, mode, fn) => { const db = await open(); return new Promise((res, rej) => { const t = db.transaction(s, mode), st = t.objectStore(s); let out; const r = fn(st); if (r) r.onsuccess = () => { out = r.result; }; t.oncomplete = () => res(out); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); }); };
+  return {
+    all: s => tx(s, 'readonly', st => st.getAll()).then(v => v || []),
+    get: (s, id) => tx(s, 'readonly', st => st.get(id)),
+    put: (s, v) => tx(s, 'readwrite', st => st.put(v)),
+    del: (s, id) => tx(s, 'readwrite', st => st.delete(id)),
+    clear: s => tx(s, 'readwrite', st => st.clear())
+  };
+}
+/* pide al navegador que no borre los datos guardados */
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { }
+
+/* imágenes */
+function blobToDataURL(b) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); }); }
+async function dataURLToBlob(u) { return (await fetch(u)).blob(); }
+async function loadBitmap(blob) {
+  if (window.createImageBitmap) { try { return await createImageBitmap(blob, { imageOrientation: 'from-image' }); } catch (e) { try { return await createImageBitmap(blob); } catch (e2) { } } }
+  return new Promise((res, rej) => { const u = URL.createObjectURL(blob), i = new Image(); i.onload = () => { res(i); }; i.onerror = rej; i.src = u; });
+}
+function canvasOf(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+function toBlob(c, type, q) { return new Promise(res => c.toBlob(res, type || 'image/jpeg', q || 0.85)); }
+/* reduce una foto a un lado máximo y la devuelve como JPEG */
+async function shrink(blob, max, q) {
+  const bm = await loadBitmap(blob), w = bm.width, h = bm.height, s = Math.min(1, max / Math.max(w, h));
+  const c = canvasOf(Math.round(w * s), Math.round(h * s)); c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height);
+  if (bm.close) bm.close();
+  return toBlob(c, 'image/jpeg', q || 0.82);
+}
+
+/* compartir o descargar un archivo */
+async function compartirArchivo(blob, nombre, tipo) {
+  const f = new File([blob], nombre, { type: tipo || blob.type });
+  if (navigator.canShare && navigator.canShare({ files: [f] })) {
+    try { await navigator.share({ files: [f], title: nombre }); return true; } catch (e) { if (e && e.name === 'AbortError') return false; }
+  }
+  descargar(blob, nombre); return true;
+}
+function descargar(blob, nombre) {
+  const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 60000);
+}
+
+/* instalación como app */
+let BIP = null;
+const standalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+const esIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); BIP = e; const b = $('bInst'); if (b) b.classList.remove('hidden'); });
+window.addEventListener('appinstalled', () => { const b = $('bInst'); if (b) b.classList.add('hidden'); toast('App instalada'); });
+function initInstall() {
+  const b = $('bInst'); if (!b) return;
+  if (standalone()) { b.classList.add('hidden'); return; }
+  if (esIOS()) b.classList.remove('hidden');
+  b.onclick = async () => {
+    if (BIP) { BIP.prompt(); try { await BIP.userChoice; } catch (e) { } BIP = null; b.classList.add('hidden'); return; }
+    sheet('<h3>Instalar en tu ' + (esIOS() ? 'iPhone' : 'equipo') + '</h3>' + (esIOS()
+      ? '<ol class="stack" style="padding-left:20px"><li>Abre esta página en <b>Safari</b>.</li><li>Toca el botón <b>Compartir</b> (el cuadrado con la flecha hacia arriba).</li><li>Elige <b>Agregar a inicio</b> y luego <b>Agregar</b>.</li></ol>'
+      : '<p>En Chrome o Edge, usa el ícono de instalar al final de la barra de direcciones, o el menú ⋮ → <b>Instalar app</b>. En Android: menú ⋮ → <b>Agregar a la pantalla principal</b>.</p>') +
+      '<button class="pri big" data-close style="margin-top:14px">Entendido</button>');
+  };
+}
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { }));
+}
+
+/* Gastos · lector de boletas: Gemini (si hay clave) o lectura sin internet + interpretación del texto */
+(function (root) {
+  'use strict';
+  const CATS_KW = [
+    ['Supermercado', /plaza\s*vea|tottus|wong|metro\b|vivanda|makro|mass\b|tambo|oxxo|mercado|minimarket|bodega|supermercado|hipermercado|spsa|cencosud|hiperbodega/i],
+    ['Restaurantes', /restaur|poller|chifa|caf[eé]|cevicher|starbucks|kfc|bembos|pizza|burger|mcdonald|popeyes|norky|rokys|panader|sanguch|juguer|bar\b|sushi|chicken|grill|pardos/i],
+    ['Salud', /inkafarma|mifarma|botica|farmacia|cl[ií]nica|laboratorio|m[eé]dic|dental|[oó]ptica|policl/i],
+    ['Combustible', /grifo|repsol|primax|pecsa|petroper[uú]|combustible|gasolin|glp|estaci[oó]n\s+de\s+servicio/i],
+    ['Transporte', /uber|cabify|didi|indriver|peaje|taxi|metropolitano|estacionamiento|parking|los\s+portales/i],
+    ['Casa', /sodimac|promart|maestro|cassinelli|ferreter|ilumin|decor|hogar|muebl|casa\s*ideas|tiendas?\s+efe|curacao|hiraoka|carsa/i],
+    ['Ropa', /saga\s*falabella|ripley|oechsle|zara|h\s*&\s*m|forever|adidas|nike|bata\b|platanitos|calzado|vestir|textil/i],
+    ['Servicios', /luz\s+del\s+sur|enel|sedapal|c[aá]lidda|claro|movistar|entel|bitel|win\b|internet/i],
+    ['Entretenimiento', /cineplanet|cinemark|cin[eé]polis|teleticket|joinnus|netflix|spotify|disney|steam|playstation/i],
+    ['Educación', /universidad|instituto|colegio|librer[ií]a|curso|academia|tai\s+loy|crisol/i]
+  ];
+  function categoria(txt, cats) {
+    for (const [c, re] of CATS_KW) if (re.test(txt) && (!cats || cats.includes(c))) return c;
+    return '';
+  }
+  const AMT = /(?:S\/\.?|US\$|\$)?\s*(\d{1,3}(?:[ ,.]\d{3})*[.,]\d{2}|\d+[.,]\d{2})(?!\d)/g;
+  function num(s) {
+    s = s.replace(/\s/g, '');
+    // 1,234.56 / 1.234,56 / 12,50
+    if (/[.,]\d{2}$/.test(s)) { const dec = s.slice(-3, -2), ip = s.slice(0, -3).replace(/[.,]/g, ''); return Number(ip + '.' + s.slice(-2)) + (dec ? 0 : 0); }
+    return Number(s.replace(/[.,]/g, ''));
+  }
+  function amounts(line) { const out = []; let m; AMT.lastIndex = 0; while ((m = AMT.exec(line))) out.push(num(m[1])); return out; }
+  function fecha(txt, hoyStr) {
+    const today = hoyStr ? new Date(hoyStr + 'T12:00:00') : new Date();
+    const ok = (y, m, d) => { if (y < 100) y += 2000; if (m < 1 || m > 12 || d < 1 || d > 31 || y < 2015) return null; const dt = new Date(y, m - 1, d, 12); if (dt - today > 2 * 864e5) return null; return y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0'); };
+    let m, re = /(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/g;
+    while ((m = re.exec(txt))) { const r = ok(+m[1], +m[2], +m[3]); if (r) return r; }
+    re = /(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{2,4})/g;
+    while ((m = re.exec(txt))) { const r = ok(+m[3], +m[2], +m[1]); if (r) return r; }
+    const MES = { ene: 1, feb: 2, mar: 3, abr: 4, may: 5, jun: 6, jul: 7, ago: 8, set: 9, sep: 9, oct: 10, nov: 11, dic: 12 };
+    re = /(\d{1,2})\s*(?:de\s*)?(ene|feb|mar|abr|may|jun|jul|ago|set|sep|oct|nov|dic)[a-z]*\.?\s*(?:de\s*|del\s*)?(\d{2,4})/gi;
+    while ((m = re.exec(txt))) { const r = ok(+m[3], MES[m[2].toLowerCase()], +m[1]); if (r) return r; }
+    return null;
+  }
+  /* interpreta el texto leído de una boleta */
+  function parse(txt, opts) {
+    opts = opts || {};
+    const lines = txt.split(/\r?\n/).map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    let total = null, best = -1;
+    lines.forEach((l, i) => {
+      const u = l.toUpperCase().replace(/[0O](?=TAL)/g, 'O');
+      if (!/TOTAL|A\s*PAGAR|IMPORTE/.test(u)) return;
+      if (/SUB\s*-?\s*TOTAL|TOTAL\s*(DE\s*)?(DSCTO|DESC|GRAV|EXON|INAF|IGV|ISC|OP\.?|ITEMS|ART|UNID|PROD|CANT)|OP\.?\s*GRAV|DESCUENTO|AHORRO|VUELTO|RECIBIDO|EFECTIVO/.test(u)) return;
+      let a = amounts(l);
+      if (!a.length && lines[i + 1]) a = amounts(lines[i + 1]);
+      if (!a.length) return;
+      const score = (/IMPORTE\s*TOTAL|TOTAL\s*A\s*PAGAR|TOTAL\s*S\/|TOTAL\s*PAGADO/.test(u) ? 3 : /^\W*TOTAL\b/.test(u) ? 2 : 1) + i / 1000;
+      if (score > best) { best = score; total = a[a.length - 1]; }
+    });
+    if (total == null) {
+      const all = []; lines.forEach(l => { if (!/VUELTO|RECIBIDO|EFECTIVO|RUC|TEL/i.test(l)) all.push(...amounts(l)); });
+      const ok = all.filter(v => v > 0 && v < 100000); if (ok.length) total = Math.max(...ok);
+    }
+    let comercio = '';
+    for (const l of lines.slice(0, 7)) {
+      if (/RUC|BOLETA|FACTURA|TICKET|ELECTR|R\.?U\.?C|SERIE|AV\.|JR\.|CAL\.|CALLE|TELF|TEL[ÉE]FONO|DIRECC|^\W*$/i.test(l)) continue;
+      const letters = (l.match(/[A-Za-zÁÉÍÓÚÑáéíóúñ]/g) || []).length; if (letters < 4 || letters < l.length * 0.5) continue;
+      comercio = l.replace(/[^\wÁÉÍÓÚÑáéíóúñ&.,' -]/g, '').trim(); break;
+    }
+    const ruc = (txt.match(/\b(10|20)\d{9}\b/) || [])[0] || '';
+    const moneda = /US\$|USD|D[OÓ]LAR/i.test(txt) && !/S\/|SOLES/i.test(txt) ? 'USD' : 'PEN';
+    return { total, moneda, fecha: fecha(txt, opts.hoy), comercio: titulo(comercio), ruc, categoria: categoria(txt, opts.cats) };
+  }
+  function titulo(s) { if (!s) return ''; if (s === s.toUpperCase()) return s.toLowerCase().replace(/(^|[\s.&-])([a-záéíóúñ])/g, (m, a, b) => a + b.toUpperCase()).replace(/\b(S\.?a\.?c?\.?|E\.?i\.?r\.?l\.?)$/i, m => m.toUpperCase()); return s; }
+
+  /* ---------- Gemini ---------- */
+  const GAPI = 'https://generativelanguage.googleapis.com/v1beta/';
+  async function elegirModelo(key) {
+    const c = JSON.parse(localStorage.getItem('gastos_modelo') || 'null');
+    if (c && c.k === key.slice(-6) && Date.now() - c.t < 7 * 864e5) return c.m;
+    let m = 'gemini-2.5-flash';
+    try {
+      const r = await fetch(GAPI + 'models?pageSize=200', { headers: { 'x-goog-api-key': key } });
+      if (r.ok) {
+        const j = await r.json(); const ver = n => { const x = n.match(/gemini-(\d+(?:\.\d+)?)/); return x ? parseFloat(x[1]) : 0; };
+        const cand = (j.models || []).filter(x => (x.supportedGenerationMethods || []).includes('generateContent')).map(x => x.name.replace('models/', ''))
+          .filter(n => /^gemini-[\d.]+-flash/.test(n) && !/image|tts|audio|live|thinking|exp|8b|embedding|native/.test(n));
+        cand.sort((a, b) => (ver(b) - ver(a)) || (/lite/.test(a) - /lite/.test(b)) || (/preview/.test(a) - /preview/.test(b)) || (a.length - b.length));
+        if (cand.length) m = cand[0];
+      }
+    } catch (e) { }
+    localStorage.setItem('gastos_modelo', JSON.stringify({ k: key.slice(-6), t: Date.now(), m }));
+    return m;
+  }
+  async function gemini(key, b64, cats, hoyStr) {
+    const model = await elegirModelo(key);
+    const prompt = 'Eres un lector de comprobantes de pago peruanos (boletas, facturas, tickets, vouchers de POS, capturas de Yape o Plin, recibos). Lee la imagen y responde SOLO un JSON con: ' +
+      '"total" (número: el importe total pagado; nunca subtotal, IGV, efectivo recibido ni vuelto), "moneda" ("PEN" o "USD"), "fecha" ("YYYY-MM-DD" o null; hoy es ' + hoyStr + '), ' +
+      '"comercio" (nombre comercial corto y legible, no la razón social completa si hay nombre comercial), "ruc" (11 dígitos o ""), ' +
+      '"categoria" (una de: ' + cats.join(', ') + '), "detalle" (máximo 8 palabras sobre qué se compró), "legible" (true o false). Si la imagen no es un comprobante, pon legible false.';
+    const body = { contents: [{ role: 'user', parts: [{ text: prompt }, { inlineData: { mimeType: 'image/jpeg', data: b64 } }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0 } };
+    const r = await fetch(GAPI + 'models/' + encodeURIComponent(model) + ':generateContent', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(body) });
+    let j = null; try { j = await r.json(); } catch (e) { }
+    if (!r.ok) {
+      const m = (j && j.error && j.error.message) || ('Error ' + r.status);
+      if (r.status === 404) localStorage.removeItem('gastos_modelo');
+      const e = new Error(m); e.status = r.status; throw e;
+    }
+    const t = (((j.candidates || [])[0] || {}).content || {}).parts?.map(p => p.text || '').join('') || '';
+    const o = JSON.parse(t.replace(/^```json|```$/g, '').trim());
+    return { total: typeof o.total === 'number' ? o.total : num(String(o.total || '').replace(/[^\d.,]/g, '')) || null, moneda: o.moneda === 'USD' ? 'USD' : 'PEN', fecha: /^\d{4}-\d{2}-\d{2}$/.test(o.fecha || '') ? o.fecha : null, comercio: o.comercio || '', ruc: o.ruc || '', categoria: cats.includes(o.categoria) ? o.categoria : '', detalle: o.detalle || '', legible: o.legible !== false, modelo: model };
+  }
+
+  /* ---------- lectura sin internet (Tesseract) ---------- */
+  let worker = null, loading = null;
+  function loadScript(src) { return new Promise((res, rej) => { if (root.Tesseract) return res(); const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('No se pudo cargar el lector')); document.head.appendChild(s); }); }
+  async function ocrWorker(progress) {
+    if (worker) return worker;
+    if (!loading) loading = (async () => {
+      await loadScript('ocr/tesseract.min.js');
+      const base = new URL('ocr/', location.href).href;
+      worker = await root.Tesseract.createWorker('spa', 1, {
+        workerPath: base + 'worker.min.js', corePath: base, langPath: base, gzip: true, cacheMethod: 'none',
+        logger: m => { if (progress && m && m.status) progress(m); }
+      });
+      return worker;
+    })();
+    try { return await loading; } catch (e) { loading = null; throw e; }
+  }
+  async function ocr(canvas, progress) {
+    const w = await ocrWorker(progress);
+    const { data } = await w.recognize(canvas);
+    return data.text || '';
+  }
+
+  root.Lector = { parse, gemini, ocr, categoria, amounts, fecha };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+{
+const db = DBX('gastos', ['gastos']);
+const DEF = {
+  medios: ['Efectivo', 'Tarjeta de crédito BCP', 'SIP', 'Diners', 'IBK'],
+  cats: ['Supermercado', 'Restaurantes', 'Transporte', 'Combustible', 'Salud', 'Casa', 'Ropa', 'Servicios', 'Entretenimiento', 'Educación', 'Boda', 'Regalos', 'Otros'],
+  lector: 'auto', key: ''
+};
+let CFG = Object.assign({}, DEF, LS.get('gastos_cfg', {}));
+const saveCfg = () => LS.set('gastos_cfg', CFG);
+const clave = () => (CFG.key || '').trim() || ((LS.get('armario_gemini_v1', {}) || {}).key || '').trim();
+const claveDeArmario = () => !(CFG.key || '').trim() && !!((LS.get('armario_gemini_v1', {}) || {}).key || '').trim();
+let G = [], TAB = 'mes', MES = hoy().slice(0, 7), Q = '';
+
+async function load() { G = (await db.all('gastos')).sort((a, b) => (b.fecha + b.ts).localeCompare(a.fecha + a.ts)); }
+const mesKey = d => d.getFullYear() + '-' + pad2(d.getMonth() + 1);
+const addMes = (mk, n) => { const [y, m] = mk.split('-').map(Number); return mesKey(new Date(y, m - 1 + n, 1)); };
+const delMes = mk => G.filter(g => g.fecha.slice(0, 7) === mk);
+const sum = (arr, mon) => arr.filter(g => (g.moneda || 'PEN') === mon).reduce((a, g) => a + (Number(g.monto) || 0), 0);
+const totTxt = arr => { const s = sum(arr, 'PEN'), u = sum(arr, 'USD'); return soles(s) + (u ? ' + ' + soles(u, 'USD') : ''); };
+const diaTxt = f => { const d = parseYmd(f), h = parseYmd(hoy()), k = Math.round((h - d) / 864e5); return k === 0 ? 'Hoy' : k === 1 ? 'Ayer' : ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'][d.getDay()] + ' ' + d.getDate() + ' ' + MES3[d.getMonth()]; };
+
+/* ---------- navegación ---------- */
+const TABS = [['mes', 'Gastos', '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'], ['res', 'Resumen', '<path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>'], ['ajustes', 'Ajustes', '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>']];
+function render() {
+  $('tabs').innerHTML = TABS.map(t => `<button class="${TAB === t[0] ? 'on' : ''}" data-tab="${t[0]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${t[2]}</svg>${t[1]}</button>`).join('');
+  $('bNew').classList.toggle('hidden', TAB === 'ajustes');
+  $('main').innerHTML = TAB === 'mes' ? vMes() : TAB === 'res' ? vRes() : vAjustes();
+  const s = $('q'); if (s) { s.value = Q; s.oninput = () => { Q = s.value; const p = s.selectionStart; $('main').innerHTML = vMes(); const n = $('q'); n.focus(); n.setSelectionRange(p, p); n.oninput = s.oninput; }; }
+}
+function mhead() { const [y, m] = MES.split('-').map(Number); return `<div class="mhead"><button class="ico" data-mes="-1" aria-label="Mes anterior">‹</button><h2>${MESES[m - 1]} ${y}</h2><button class="ico" data-mes="1" aria-label="Mes siguiente" ${MES >= hoy().slice(0, 7) ? 'disabled' : ''}>›</button></div>`; }
+
+/* ---------- vista del mes ---------- */
+function vMes() {
+  let arr = delMes(MES);
+  const all = arr;
+  if (Q.trim()) { const q = Q.trim().toLowerCase(); arr = arr.filter(g => [g.comercio, g.categoria, g.medio, g.nota, g.detalle].join(' ').toLowerCase().includes(q)); }
+  let h = mhead();
+  const porMedio = CFG.medios.map(m => [m, sum(all.filter(g => g.medio === m), 'PEN')]).concat([['Otro', sum(all.filter(g => !CFG.medios.includes(g.medio)), 'PEN')]]).filter(x => x[1] > 0);
+  const tot = sum(all, 'PEN'), mx = Math.max(1, ...porMedio.map(x => x[1]));
+  const rev = all.filter(g => g.revisar).length;
+  h += `<div class="card"><div class="mute small">Gastado en el mes</div><div class="tot num">${soles(tot)}</div>${sum(all, 'USD') ? `<div class="mute num">y ${soles(sum(all, 'USD'), 'USD')}</div>` : ''}<div class="mute small">${all.length} ${all.length === 1 ? 'gasto' : 'gastos'}</div>
+    ${porMedio.length ? '<div style="margin-top:8px">' + porMedio.map(([m, v]) => `<div class="mrow"><span>${esc(m)}</span><b class="num">${soles(v)}</b><div class="bar"><i style="width:${v / mx * 100}%"></i></div></div>`).join('') + '</div>' : ''}</div>`;
+  if (rev) h += `<div class="card" style="margin-top:10px;border-color:rgba(251,191,36,.5)"><b>${rev} ${rev === 1 ? 'gasto' : 'gastos'} por revisar</b><div class="small mute">Se leyeron sin confirmar. Tócalos para revisar el monto.</div></div>`;
+  if (all.length) h += `<input id="q" class="search" style="margin-top:12px" placeholder="Buscar comercio, categoría, medio…" aria-label="Buscar">`;
+  if (!all.length) h += '<div class="empty card" style="margin-top:12px">Aún no hay gastos este mes. Toca <b>＋ Nuevo gasto</b>, elige con qué pagaste y tómale foto a la boleta.</div>';
+  const byDay = {}; arr.forEach(g => (byDay[g.fecha] = byDay[g.fecha] || []).push(g));
+  Object.keys(byDay).sort().reverse().forEach(d => {
+    h += `<div class="day"><span>${diaTxt(d)}</span><span class="num">${totTxt(byDay[d])}</span></div><div class="list" style="display:grid;gap:8px">` +
+      byDay[d].map(g => `<button class="card g" data-g="${g.id}">${g.thumb ? `<img class="th" src="${g.thumb}" alt="">` : '<span class="th">S/</span>'}
+        <span><span class="n" style="display:block">${esc(g.comercio || g.categoria || 'Gasto')}</span><span class="pill">${esc(g.medio || '—')}</span> ${g.categoria ? `<span class="pill vio">${esc(g.categoria)}</span>` : ''}${g.revisar ? ' <span class="pill warn">Revisar</span>' : ''}</span>
+        <span class="m num">${soles(g.monto, g.moneda)}</span></button>`).join('') + '</div>';
+  });
+  return h;
+}
+
+/* ---------- resumen ---------- */
+function vRes() {
+  const arr = delMes(MES), tot = sum(arr, 'PEN');
+  let h = mhead();
+  const cats = {}; arr.filter(g => (g.moneda || 'PEN') === 'PEN').forEach(g => { const c = g.categoria || 'Sin categoría'; cats[c] = (cats[c] || 0) + Number(g.monto || 0); });
+  const cl = Object.entries(cats).sort((a, b) => b[1] - a[1]), mx = Math.max(1, ...cl.map(x => x[1]));
+  h += `<div class="card"><h3 style="margin-top:0">Por categoría</h3>${cl.length ? cl.map(([c, v]) => `<div class="mrow"><span>${esc(c)} <span class="mute small">${Math.round(v / tot * 100)}%</span></span><b class="num">${soles(v)}</b><div class="bar"><i style="width:${v / mx * 100}%"></i></div></div>`).join('') : '<p class="mute">Sin gastos este mes.</p>'}</div>`;
+  const meses = []; for (let i = 5; i >= 0; i--) meses.push(addMes(MES, -i));
+  const mt = meses.map(m => sum(delMes(m), 'PEN')), mm = Math.max(1, ...mt), conDatos = mt.filter(v => v), prom = conDatos.length ? conDatos.reduce((a, b) => a + b, 0) / conDatos.length : 0;
+  h += `<div class="card" style="margin-top:10px"><h3 style="margin-top:0">Últimos 6 meses</h3><div class="mute small">Promedio ${soles(prom)} al mes</div>
+    <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end;height:120px;margin-top:10px" role="img" aria-label="Gasto de los últimos 6 meses">${mt.map((v, i) => `<div style="display:flex;flex-direction:column;justify-content:flex-end;height:100%;gap:4px"><span class="tiny num" style="text-align:center">${v ? (v >= 1000 ? (v / 1000).toFixed(1) + 'k' : Math.round(v)) : ''}</span><div style="height:${v ? Math.max(4, v / mm * 100) : 2}%;border-radius:6px;background:${meses[i] === MES ? 'linear-gradient(180deg,var(--blu),var(--vio2))' : 'var(--line)'}"></div></div>`).join('')}</div>
+    <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px" class="tiny mute">${meses.map(m => `<span style="text-align:center">${MES3[Number(m.split('-')[1]) - 1]}</span>`).join('')}</div></div>`;
+  const com = {}; arr.forEach(g => { if (!g.comercio) return; const k = g.comercio.trim(); com[k] = com[k] || { n: 0, v: 0 }; com[k].n++; com[k].v += (g.moneda || 'PEN') === 'PEN' ? Number(g.monto || 0) : 0; });
+  const top = Object.entries(com).sort((a, b) => b[1].v - a[1].v).slice(0, 6);
+  if (top.length) h += `<div class="card" style="margin-top:10px"><h3 style="margin-top:0">Dónde más gastaste</h3>${top.map(([c, o]) => `<div class="mrow"><span>${esc(c)} <span class="mute small">${o.n}×</span></span><b class="num">${soles(o.v)}</b></div>`).join('')}</div>`;
+  const [y, m] = MES.split('-').map(Number), dias = MES === hoy().slice(0, 7) ? new Date().getDate() : new Date(y, m, 0).getDate();
+  if (tot) h += `<p class="mute small" style="margin-top:10px">Promedio por día: <b class="num">${soles(tot / dias)}</b></p>`;
+  return h;
+}
+
+/* ---------- ajustes ---------- */
+function listaEditable(tipo, arr, titulo) {
+  return `<h2>${titulo}</h2><div class="card">${arr.map((m, i) => `<div class="row" style="padding:4px 0;border-bottom:1px solid var(--line)"><span class="grow">${esc(m)}</span>
+    <button class="ico ghost" data-mv="${tipo}|${i}|-1" aria-label="Subir" ${i === 0 ? 'disabled' : ''}>↑</button><button class="ico ghost" data-ren="${tipo}|${i}" aria-label="Cambiar nombre">✎</button><button class="ico ghost danger" data-rm="${tipo}|${i}" aria-label="Quitar">✕</button></div>`).join('')}
+    <button style="width:100%;margin-top:10px" data-addl="${tipo}">＋ Agregar</button></div>`;
+}
+function vAjustes() {
+  const k = clave();
+  let h = listaEditable('medios', CFG.medios, 'Medios de pago') + listaEditable('cats', CFG.cats, 'Categorías');
+  h += `<h2>Lectura de boletas</h2><div class="card"><p class="small">Con tu clave de Gemini, las boletas se leen con mucha más precisión (cada lectura cuesta una fracción de centavo de tus créditos de Google). Sin clave o sin internet, se leen en el equipo y conviene revisar el monto.</p>
+    <p class="small">${k ? (claveDeArmario() ? '<span class="pill ok">Usando la clave de tu app Armario</span>' : '<span class="pill ok">Clave guardada</span>') : '<span class="pill warn">Sin clave: lectura en el equipo</span>'}</p>
+    <label class="f" for="gKey">Clave de Gemini (opcional)</label><input id="gKey" type="password" autocomplete="off" placeholder="${claveDeArmario() ? 'Se usa la del Armario' : 'AIza…'}" value="${esc(CFG.key || '')}">
+    <label class="f">Cómo leer</label><div class="chips"><button class="chip${CFG.lector === 'auto' ? ' on' : ''}" data-lector="auto">Gemini si hay clave</button><button class="chip${CFG.lector === 'local' ? ' on' : ''}" data-lector="local">Solo en el equipo</button></div>
+    <button style="width:100%;margin-top:12px" id="bKey">Guardar clave</button>
+    <p class="tiny mute" style="margin-top:8px">La clave y tus fotos se quedan en este equipo. Solo la foto de la boleta se envía a Google para leerla.</p></div>`;
+  h += `<h2>Exportar y respaldo</h2><div class="card stack"><button id="bCsvM">Excel (CSV) de este mes</button><button id="bCsvA">Excel (CSV) de todo</button>
+    <p class="small mute">El respaldo incluye las fotos. Úsalo para pasar tus gastos a otro equipo.</p><div class="grid2"><button id="bExp">Descargar respaldo</button><button id="bImp">Cargar respaldo</button></div></div>
+    <button class="ghost danger" id="bReset" style="width:100%;margin-top:14px">Borrar todos los gastos</button>`;
+  return h;
+}
+
+/* ---------- nuevo gasto ---------- */
+let COLA = [], MEDIO = null;
+$('bNew').onclick = () => nuevo();
+function nuevo() {
+  MEDIO = null;
+  const ult = LS.get('gastos_ult_medio', ''), orden = ult && CFG.medios.includes(ult) ? [ult].concat(CFG.medios.filter(m => m !== ult)) : CFG.medios;
+  sheet(`<h3>Nuevo gasto</h3><div class="step">1 · ¿CON QUÉ PAGASTE?</div>
+    <div class="chips medios" id="nMed" style="margin-top:8px">${orden.map(m => `<button class="chip" data-med="${esc(m)}">${esc(m)}</button>`).join('')}</div>
+    <div class="step">2 · LA BOLETA</div><p class="small mute" id="nHint">Elige primero el medio de pago.</p>
+    <div class="stack" style="margin-top:8px"><button class="pri big" id="nCam" disabled>Tomar foto de la boleta</button><button class="big" id="nGal" disabled>Elegir fotos de la galería</button><button id="nMan" disabled>Ingresar sin foto</button><button class="ghost" data-close>Cancelar</button></div>`, (el, close) => {
+    el.querySelectorAll('[data-med]').forEach(b => b.onclick = () => {
+      MEDIO = b.dataset.med; el.querySelectorAll('[data-med]').forEach(x => x.classList.toggle('on', x === b));
+      ['nCam', 'nGal', 'nMan'].forEach(i => el.querySelector('#' + i).disabled = false); el.querySelector('#nHint').textContent = 'Pagado con ' + MEDIO + '.';
+    });
+    el.querySelector('#nCam').onclick = () => { close(); $('fCam').value = ''; $('fCam').click(); };
+    el.querySelector('#nGal').onclick = () => { close(); $('fGal').value = ''; $('fGal').click(); };
+    el.querySelector('#nMan').onclick = () => { close(); editar(null, { medio: MEDIO }); };
+  });
+}
+$('fCam').onchange = e => { if (e.target.files[0]) cola([e.target.files[0]]); };
+$('fGal').onchange = e => { const f = [...e.target.files]; if (f.length) cola(f); };
+function cola(files) { LS.set('gastos_ult_medio', MEDIO); COLA = files.map(f => ({ file: f, medio: MEDIO })); COLA.total = files.length; siguiente(); }
+function siguiente() { const it = COLA.shift(); if (!it) return; editar(null, { medio: it.medio, file: it.file, pos: (COLA.total - COLA.length) + ' de ' + COLA.total }); }
+
+async function leer(file, onMsg) {
+  const k = clave(), hoyS = hoy();
+  if (CFG.lector === 'auto' && k && navigator.onLine !== false) {
+    try {
+      onMsg('Leyendo la boleta con Gemini…');
+      const b = await shrink(file, 1600, 0.82), u = await blobToDataURL(b);
+      const r = await Lector.gemini(k, u.split(',')[1], CFG.cats, hoyS);
+      if (r.legible) { r.fuente = 'gemini'; return r; }
+      onMsg('Gemini no pudo leerla bien, probando en el equipo…');
+    } catch (e) {
+      onMsg(e.status === 400 || e.status === 403 ? 'La clave de Gemini no funcionó; leyendo en el equipo…' : 'Sin conexión con Gemini; leyendo en el equipo…');
+    }
+  }
+  onMsg('Leyendo en el equipo… (la primera vez tarda un poco más)');
+  const bm = await loadBitmap(file), s = Math.min(1, 1800 / Math.max(bm.width, bm.height)) * (Math.max(bm.width, bm.height) < 1000 ? 1.8 : 1);
+  const c = canvasOf(Math.round(bm.width * s), Math.round(bm.height * s)), x = c.getContext('2d', { willReadFrequently: true });
+  x.filter = 'grayscale(1) contrast(1.35)'; x.drawImage(bm, 0, 0, c.width, c.height); if (bm.close) bm.close();
+  const txt = await Lector.ocr(c, m => { if (m.status === 'recognizing text') onMsg('Leyendo en el equipo… ' + Math.round((m.progress || 0) * 100) + '%'); else if (/load|initializ/i.test(m.status)) onMsg('Preparando el lector… (solo la primera vez)'); });
+  const r = Lector.parse(txt, { cats: CFG.cats, hoy: hoyS }); r.fuente = 'local'; r.texto = txt; return r;
+}
+
+function editar(id, o) {
+  o = o || {};
+  const g0 = id ? G.find(x => x.id === id) : null;
+  const g = g0 ? Object.assign({}, g0) : { id: '', monto: '', moneda: 'PEN', fecha: hoy(), comercio: '', categoria: '', medio: o.medio || '', nota: '', detalle: '', ruc: '' };
+  const dirty = new Set();
+  sheet(`<h3>${g0 ? 'Gasto' : 'Nuevo gasto'}${o.pos && COLA.total > 1 ? ' <span class="pill vio">' + o.pos + '</span>' : ''}</h3>
+    <img id="eImg" class="prevfoto hidden" alt="Foto de la boleta">
+    <div id="eRead" class="reading hidden"><span class="spin"></span><span id="eMsg">Leyendo…</span></div>
+    <div id="eSrc" class="src mute" style="margin-top:6px"></div>
+    <div class="grid2"><div><label class="f" for="eMonto">Monto</label><input id="eMonto" inputmode="decimal" placeholder="0.00" value="${g.monto}" style="font-size:22px;font-weight:800"></div>
+    <div><label class="f">Moneda</label><div class="chips"><button class="chip${g.moneda !== 'USD' ? ' on' : ''}" data-mon="PEN">S/</button><button class="chip${g.moneda === 'USD' ? ' on' : ''}" data-mon="USD">US$</button></div></div></div>
+    <label class="f" for="eFecha">Fecha del gasto</label><input id="eFecha" type="date" value="${g.fecha}" max="${hoy()}">
+    <label class="f" for="eCom">Comercio</label><input id="eCom" value="${esc(g.comercio)}" placeholder="Ej.: Plaza Vea" autocomplete="off">
+    <label class="f">Medio de pago</label><div class="chips" id="eMed">${CFG.medios.concat(g.medio && !CFG.medios.includes(g.medio) ? [g.medio] : []).map(m => `<button class="chip${g.medio === m ? ' on' : ''}" data-emed="${esc(m)}">${esc(m)}</button>`).join('')}</div>
+    <label class="f">Categoría</label><div class="chips" id="eCat">${CFG.cats.map(c => `<button class="chip${g.categoria === c ? ' on' : ''}" data-ecat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+    <label class="f" for="eNota">Nota</label><input id="eNota" value="${esc(g.nota || g.detalle || '')}" placeholder="Opcional">
+    <div class="stack" style="margin-top:16px"><button class="pri big" id="eOk">${o.pos && COLA.length ? 'Guardar y seguir' : 'Guardar'}</button>
+    ${g0 ? '<button class="danger" id="eDel">Borrar gasto</button>' : ''}<button class="ghost" data-close>${o.pos && COLA.length ? 'Omitir esta' : 'Cancelar'}</button></div>`, async (el, close) => {
+    const q = s => el.querySelector(s);
+    let mon = g.moneda || 'PEN', med = g.medio, cat = g.categoria, foto = null, leida = null;
+    ['#eMonto', '#eFecha', '#eCom', '#eNota'].forEach(s => q(s).addEventListener('input', () => dirty.add(s)));
+    el.querySelectorAll('[data-mon]').forEach(b => b.onclick = () => { mon = b.dataset.mon; dirty.add('mon'); el.querySelectorAll('[data-mon]').forEach(x => x.classList.toggle('on', x === b)); });
+    el.querySelectorAll('[data-emed]').forEach(b => b.onclick = () => { med = b.dataset.emed; el.querySelectorAll('[data-emed]').forEach(x => x.classList.toggle('on', x === b)); });
+    const setCat = c => { cat = c; el.querySelectorAll('[data-ecat]').forEach(x => x.classList.toggle('on', x.dataset.ecat === c)); };
+    el.querySelectorAll('[data-ecat]').forEach(b => b.onclick = () => { dirty.add('cat'); setCat(cat === b.dataset.ecat ? '' : b.dataset.ecat); });
+    if (g0 && g0.foto) { q('#eImg').src = URL.createObjectURL(g0.foto); q('#eImg').classList.remove('hidden'); q('#eImg').onclick = () => verFoto(g0.foto); }
+    if (g0 && g0.fuente) q('#eSrc').textContent = g0.fuente === 'gemini' ? 'Leído con Gemini' : g0.fuente === 'local' ? 'Leído en el equipo' : '';
+    if (o.file) {
+      q('#eRead').classList.remove('hidden');
+      foto = await shrink(o.file, 1400, 0.75);
+      q('#eImg').src = URL.createObjectURL(foto); q('#eImg').classList.remove('hidden');
+      try {
+        leida = await leer(o.file, m => { const e = q('#eMsg'); if (e) e.textContent = m; });
+        if (leida.total != null && !dirty.has('#eMonto')) q('#eMonto').value = Number(leida.total).toFixed(2);
+        if (leida.fecha && !dirty.has('#eFecha')) q('#eFecha').value = leida.fecha > hoy() ? hoy() : leida.fecha;
+        if (leida.comercio && !dirty.has('#eCom')) q('#eCom').value = leida.comercio;
+        if (leida.detalle && !dirty.has('#eNota')) q('#eNota').value = leida.detalle;
+        if (!dirty.has('mon') && leida.moneda) { mon = leida.moneda; el.querySelectorAll('[data-mon]').forEach(x => x.classList.toggle('on', x.dataset.mon === mon)); }
+        if (leida.categoria && !dirty.has('cat')) setCat(leida.categoria);
+        q('#eSrc').innerHTML = leida.fuente === 'gemini' ? '<span class="pill ok">Leído con Gemini</span> Revisa que todo esté bien.' : '<span class="pill warn">Leído en el equipo</span> Revisa sobre todo el monto.';
+        if (leida.total == null) q('#eSrc').innerHTML = '<span class="pill warn">No encontré el total</span> Escríbelo tú.';
+      } catch (e) { console.error(e); q('#eSrc').innerHTML = '<span class="pill warn">No se pudo leer</span> Completa los datos a mano.'; }
+      const r = q('#eRead'); if (r) r.classList.add('hidden');
+    }
+    q('#eOk').onclick = async () => {
+      const monto = Number(String(q('#eMonto').value).replace(/[^\d.,-]/g, '').replace(',', '.'));
+      if (!(monto > 0)) { toast('Escribe el monto'); q('#eMonto').focus(); return; }
+      if (!med) { toast('Elige el medio de pago'); return; }
+      const v = Object.assign(g0 || {}, {
+        id: g.id || uid(), ts: g0 ? g0.ts : Date.now(), monto: Math.round(monto * 100) / 100, moneda: mon, fecha: q('#eFecha').value || hoy(),
+        comercio: q('#eCom').value.trim(), medio: med, categoria: cat, nota: q('#eNota').value.trim(), revisar: false
+      });
+      if (foto) { v.foto = foto; const t = await shrink(foto, 160, 0.7); v.thumb = await blobToDataURL(t); }
+      if (leida) { v.fuente = leida.fuente; v.ruc = leida.ruc || ''; }
+      if (!g0 && !foto) v.fuente = 'manual';
+      await db.put('gastos', v); await load();
+      MES = v.fecha.slice(0, 7); close(); render(); toast('Gasto guardado: ' + soles(v.monto, v.moneda));
+      if (COLA.length) setTimeout(siguiente, 250);
+    };
+    const d = q('#eDel'); if (d) d.onclick = () => { close(); confirmar('¿Borrar este gasto de ' + soles(g0.monto, g0.moneda) + '?', 'Borrar', async () => { await db.del('gastos', g0.id); await load(); render(); }); };
+    const cancel = el.querySelector('[data-close].ghost'); if (cancel && COLA.length) cancel.addEventListener('click', () => setTimeout(siguiente, 250));
+  });
+}
+function verFoto(b) { sheet(`<img src="${URL.createObjectURL(b)}" alt="Boleta" style="width:100%;border-radius:10px"><button class="big" data-close style="margin-top:10px">Cerrar</button>`); }
+
+/* ---------- exportar ---------- */
+function csv(arr) {
+  const c = s => { s = String(s == null ? '' : s); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const rows = [['Fecha', 'Comercio', 'Categoría', 'Medio de pago', 'Moneda', 'Monto', 'Nota', 'RUC']].concat(arr.slice().sort((a, b) => a.fecha.localeCompare(b.fecha)).map(g => [g.fecha, g.comercio, g.categoria, g.medio, g.moneda === 'USD' ? 'USD' : 'PEN', Number(g.monto).toFixed(2), g.nota, g.ruc]));
+  return new Blob(['﻿sep=;\r\n' + rows.map(r => r.map(c).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+}
+
+/* ---------- eventos ---------- */
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.tab) { TAB = b.dataset.tab; render(); window.scrollTo(0, 0); }
+  else if (b.dataset.mes) { MES = addMes(MES, Number(b.dataset.mes)); render(); }
+  else if (b.dataset.g) editar(b.dataset.g);
+  else if (b.dataset.lector) { CFG.lector = b.dataset.lector; saveCfg(); render(); }
+  else if (b.dataset.mv) { const [t, i, d] = b.dataset.mv.split('|'); const a = CFG[t], j = +i + +d; [a[i], a[j]] = [a[j], a[i]]; saveCfg(); render(); }
+  else if (b.dataset.rm) { const [t, i] = b.dataset.rm.split('|'); const n = CFG[t][i]; confirmar('¿Quitar "' + n + '" de la lista? Los gastos ya guardados no cambian.', 'Quitar', () => { CFG[t].splice(+i, 1); saveCfg(); render(); }); }
+  else if (b.dataset.ren || b.dataset.addl) {
+    const [t, i] = (b.dataset.ren || b.dataset.addl).split('|'), old = b.dataset.ren ? CFG[t][i] : '';
+    sheet(`<h3>${old ? 'Cambiar nombre' : 'Agregar'}</h3><input id="rN" value="${esc(old)}" placeholder="${t === 'medios' ? 'Ej.: Yape, Tarjeta de débito BBVA' : 'Ej.: Mascotas'}"><div class="grid2" style="margin-top:12px"><button data-close>Cancelar</button><button class="pri" id="rOk">Guardar</button></div>`, (el, close) => {
+      const inp = el.querySelector('#rN'); inp.focus();
+      el.querySelector('#rOk').onclick = async () => {
+        const n = inp.value.trim(); if (!n) return; if (CFG[t].includes(n) && n !== old) { toast('Ya existe'); return; }
+        if (old) { CFG[t][i] = n; const f = t === 'medios' ? 'medio' : 'categoria'; for (const g of G.filter(x => x[f] === old)) { g[f] = n; await db.put('gastos', g); } await load(); }
+        else CFG[t].push(n);
+        saveCfg(); close(); render();
+      };
+    });
+  }
+  else if (b.id === 'bKey') { CFG.key = $('gKey').value.trim(); saveCfg(); localStorage.removeItem('gastos_modelo'); render(); toast(CFG.key ? 'Clave guardada' : (claveDeArmario() ? 'Se usará la clave del Armario' : 'Sin clave')); }
+  else if (b.id === 'bCsvM') { const a = delMes(MES); if (!a.length) { toast('No hay gastos en ' + MESES[+MES.slice(5) - 1]); return; } compartirArchivo(csv(a), 'gastos-' + MES + '.csv', 'text/csv'); }
+  else if (b.id === 'bCsvA') { if (!G.length) { toast('Aún no hay gastos'); return; } compartirArchivo(csv(G), 'gastos-todo-' + hoy() + '.csv', 'text/csv'); }
+  else if (b.id === 'bExp') {
+    toast('Preparando el respaldo…');
+    const out = []; for (const g of G) { const c = Object.assign({}, g); if (g.foto) c.foto = await blobToDataURL(g.foto); out.push(c); }
+    descargar(new Blob([JSON.stringify({ app: 'gastos', v: 1, fecha: hoy(), cfg: Object.assign({}, CFG, { key: '' }), gastos: out })], { type: 'application/json' }), 'gastos-respaldo-' + hoy() + '.json');
+  }
+  else if (b.id === 'bImp') { const i = $('fImp'); i.value = ''; i.onchange = async () => {
+    try { const j = JSON.parse(await i.files[0].text()); if (j.app !== 'gastos' || !Array.isArray(j.gastos)) throw 0;
+      confirmar('¿Agregar ' + j.gastos.length + ' gastos del respaldo del ' + fechaCorta(j.fecha) + '? Los que ya estén no se duplican.', 'Agregar', async () => {
+        for (const g of j.gastos) { if (g.foto) g.foto = await dataURLToBlob(g.foto); await db.put('gastos', g); }
+        if (j.cfg) { CFG.medios = [...new Set(CFG.medios.concat(j.cfg.medios || []))]; CFG.cats = [...new Set(CFG.cats.concat(j.cfg.cats || []))]; saveCfg(); }
+        await load(); render(); toast('Respaldo cargado');
+      });
+    } catch (x) { toast('Ese archivo no es un respaldo de Gastos'); } }; i.click(); }
+  else if (b.id === 'bReset') confirmar('¿Borrar todos los gastos de este equipo? No se puede deshacer.', 'Borrar todo', async () => { await db.clear('gastos'); await load(); render(); });
+});
+
+initInstall();
+load().then(render);
+}
+
+</script>
+</body>
+</html>
