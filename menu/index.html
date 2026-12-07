@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Menú semanal</title>
+<meta name="theme-color" content="#0A0A11">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Menú">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{color-scheme:dark;--bg:#0A0A11;--surf:#14141E;--rise:#1D1D2A;--line:#2C2C3D;--ink:#F2F2F8;--mute:#9A9AB2;--vio:#A78BFA;--vio2:#7C5CF0;--blu:#4DA3FF;--ok:#34D399;--warn:#FBBF24;--bad:#F87171;--r:16px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+body{min-height:100dvh;background:radial-gradient(120% 50% at 50% -10%,rgba(124,92,240,.20),transparent 60%),radial-gradient(80% 40% at 100% 0,rgba(77,163,255,.10),transparent 60%),var(--bg);background-attachment:fixed}
+header.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));background:rgba(10,10,17,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header.top img{width:34px;height:34px;border-radius:9px}
+header.top h1{font-size:20px;margin:0;font-weight:800;letter-spacing:.2px}
+header.top .sp{flex:1}
+main{max-width:760px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left)) calc(110px + env(safe-area-inset-bottom))}
+h2{font-size:22px;margin:22px 0 10px;font-weight:800}
+h3{font-size:17px;margin:16px 0 8px}
+p{margin:6px 0}
+.mute{color:var(--mute)}.small{font-size:14px}.tiny{font-size:13px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.row{display:flex;align-items:center;gap:10px}.wrap{flex-wrap:wrap}.grow{flex:1}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.stack>*+*{margin-top:10px}
+button,.btn{font:inherit;font-weight:700;min-height:46px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--rise);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.45;pointer-events:none}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--blu);outline-offset:2px}
+.pri{background:linear-gradient(135deg,var(--vio2),#3D7BFF);border-color:transparent;color:#fff}
+.ghost{background:transparent}
+.danger{color:var(--bad)}
+.big{min-height:60px;font-size:18px;border-radius:16px;width:100%}
+.ico{min-width:46px;padding:0}
+label.f{display:block;font-size:14px;color:var(--mute);margin:12px 0 5px;font-weight:600}
+input,select,textarea{font:inherit;font-size:16px;width:100%;min-height:48px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:80px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--rise);font-weight:700;font-size:15px}
+.chip.on{background:rgba(167,139,250,.18);border-color:var(--vio);color:#fff}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:13px;font-weight:700;background:var(--rise);color:var(--mute);white-space:nowrap}
+.pill.ok{background:rgba(52,211,153,.15);color:var(--ok)}.pill.warn{background:rgba(251,191,36,.15);color:var(--warn)}.pill.bad{background:rgba(248,113,113,.15);color:var(--bad)}.pill.vio{background:rgba(167,139,250,.16);color:var(--vio)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.hidden{display:none!important}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;transition:.25s;background:#fff;color:#000;font-weight:700;padding:12px 18px;border-radius:999px;z-index:90;max-width:90vw;text-align:center;pointer-events:none}
+#toast.on{opacity:1;transform:translateX(-50%)}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:620px;max-height:92dvh;overflow:auto;background:var(--surf);border:1px solid var(--line);border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.sheet-bg{align-items:center}.sheet{border-radius:20px}}
+.sheet h3{margin-top:0;font-size:20px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:rgba(14,14,22,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{border:0;background:none;border-radius:0;min-height:62px;flex-direction:column;gap:3px;font-size:12px;color:var(--mute)}
+nav.tabs button.on{color:var(--vio)}
+nav.tabs svg{width:24px;height:24px}
+.empty{text-align:center;padding:34px 16px;color:var(--mute)}
+.bar{height:10px;border-radius:99px;background:var(--rise);overflow:hidden}.bar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--vio2),var(--blu))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.stack>button,.stack>.btn{width:100%}
+
+:root{--kcal:#FDBA74;--prot:#6EE7B7}
+/* cuestionario */
+#ob{min-height:100dvh;display:flex;flex-direction:column}
+.obtop{position:sticky;top:0;z-index:20;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;background:rgba(10,10,17,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.obtop .row{gap:8px}
+.obtop .brand{display:flex;align-items:center;gap:8px;font-weight:800;flex:1;justify-content:center}
+.obtop .brand img{width:26px;height:26px;border-radius:7px}
+.obtop .cnt{font-size:13px;color:var(--mute);min-width:46px;text-align:right}
+.segs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px;margin-top:10px}
+.segs i{height:5px;border-radius:9px;background:var(--line)}.segs i.on{background:linear-gradient(90deg,var(--vio2),var(--blu))}
+.obbody{flex:1;max-width:620px;width:100%;margin:0 auto;padding:8px 16px 130px}
+.obbody h2{font-size:28px;line-height:1.12;margin:14px 0 6px;text-wrap:balance}
+.obbody .sub{color:var(--mute);margin-bottom:16px}
+.obfoot{position:fixed;left:0;right:0;bottom:0;z-index:25;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(10,10,17,.95) 30%)}
+.obfoot .in{max-width:620px;margin:0 auto}
+.tile{position:relative;border:2px solid var(--line);background:var(--surf);border-radius:16px;padding:14px;text-align:left;font-weight:700;min-height:64px;display:flex;align-items:center;gap:12px;width:100%;color:var(--ink);cursor:pointer}
+.tile.on{border-color:var(--vio);background:rgba(167,139,250,.12)}
+.tile.on::after{content:"✓";position:absolute;top:8px;right:10px;width:22px;height:22px;border-radius:50%;background:var(--vio);color:#111;font-size:13px;display:flex;align-items:center;justify-content:center}
+.tile small{display:block;font-weight:400;color:var(--mute);font-size:13px;margin-top:2px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.store{flex-direction:column;justify-content:center;text-align:center;min-height:86px;font-size:17px}
+.store .dot{width:12px;height:12px;border-radius:50%}
+.stepper{display:flex;align-items:center;justify-content:center;gap:28px;padding:18px}
+.stepper button{width:56px;height:56px;border-radius:50%;font-size:26px;padding:0}
+.stepper b{font-size:44px;min-width:60px;text-align:center}
+.bignum{font-size:64px;font-weight:800;text-align:center;letter-spacing:-1px;background:linear-gradient(135deg,#C4B5FD,#7DD3FC);-webkit-background-clip:text;background-clip:text;color:transparent}
+input[type=range]{width:100%;accent-color:var(--vio);min-height:40px;padding:0;border:0;background:none}
+.meal{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;border-radius:16px;border:2px solid var(--line);background:var(--surf);margin-bottom:10px;width:100%;text-align:left;color:var(--ink)}
+.meal.on{border-color:var(--vio)}
+.meal .im{width:96px;height:72px;border-radius:12px;overflow:hidden}
+.meal .im svg{width:100%;height:100%;display:block}
+.sw{position:relative;width:52px;height:30px;border-radius:99px;background:var(--line);flex:none;border:0;padding:0;min-height:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:var(--vio2)}.sw.on::after{left:25px}
+.segc{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);border-radius:12px;padding:4px;margin-top:8px}
+.segc button{min-height:40px;border:0;background:transparent;font-size:15px}
+.segc button.on{background:linear-gradient(135deg,var(--vio2),#3D7BFF);color:#fff}
+.sug{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sug button{min-height:40px;border-radius:99px;font-size:15px;font-weight:600}
+.sel .chip{background:rgba(167,139,250,.18);border-color:var(--vio)}
+/* tarjetas para deslizar */
+.deck{position:relative;height:min(62vh,520px);margin-top:6px}
+.card3{position:absolute;inset:0;border-radius:22px;overflow:hidden;background:var(--surf);border:1px solid var(--line);touch-action:none;user-select:none;box-shadow:0 18px 40px rgba(0,0,0,.45);transition:transform .25s}
+.card3 svg{width:100%;height:100%;display:block}
+.card3 .lbl{position:absolute;left:14px;bottom:14px;right:14px}
+.card3 .lbl b{display:inline-block;font-size:26px;padding:8px 16px;border-radius:14px;background:rgba(10,10,17,.7);backdrop-filter:blur(6px)}
+.card3 .lbl span{display:block;margin-top:8px;font-size:14px;color:#ddd;background:rgba(10,10,17,.6);padding:6px 10px;border-radius:10px}
+.card3 .verd{position:absolute;top:14px;left:14px;padding:6px 14px;border-radius:99px;font-weight:800;opacity:0}
+.swbtns{display:flex;justify-content:center;gap:22px;margin-top:16px}
+.swbtns button{width:64px;height:64px;border-radius:50%;font-size:24px;padding:0}
+.eq{flex-direction:column;justify-content:flex-end;align-items:flex-start;min-height:110px;padding:10px;font-size:14px}
+.eq svg{width:44px;height:44px;margin-bottom:auto;color:var(--blu)}
+/* preparando */
+#prep{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:24px;max-width:560px;margin:0 auto}
+#prep h2{text-align:center;font-size:30px;margin:12px 0 4px}
+.pl{display:flex;align-items:center;gap:12px;padding:14px 4px;border-bottom:1px solid var(--line)}
+.pl:last-child{border-bottom:0}
+.pl .ck{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;color:#111}
+.pl.ok .ck{background:var(--ok);border-color:var(--ok)}
+.pl.go .ck{border-color:var(--vio);border-top-color:transparent;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.pl .v{margin-left:auto;font-weight:700;text-align:right}
+/* plan */
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:10px 0}
+.days button{flex-direction:column;gap:0;min-height:62px;padding:4px 0;font-size:12px;font-weight:600;color:var(--mute);border-radius:14px}
+.days button b{font-size:18px;color:var(--ink)}
+.days button.on{background:linear-gradient(160deg,rgba(124,92,240,.45),rgba(61,123,255,.3));border-color:var(--vio)}
+.days button .ok{color:var(--ok);font-size:11px;line-height:1}
+.fuera{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,rgba(124,92,240,.25),rgba(61,123,255,.15));border:1px solid rgba(167,139,250,.4);border-radius:16px;padding:12px 14px;width:100%;text-align:left;color:var(--ink);font-weight:400}
+.fuera svg{width:34px;height:34px;flex:none;color:var(--vio)}
+.mc{display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px;padding:10px;margin-bottom:10px}
+.mc .im{position:relative;width:118px;height:118px;border-radius:14px;overflow:hidden}
+.mc .im svg{width:100%;height:100%;display:block}
+.mc .done{position:absolute;top:6px;left:6px;width:30px;height:30px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.35);min-height:0;padding:0;color:#111;font-size:15px}
+.mc .done.on{background:var(--ok);border-color:var(--ok)}
+.mc .x2{position:absolute;left:6px;bottom:6px;font-size:11px;font-weight:800;padding:2px 7px;border-radius:99px;background:rgba(10,10,17,.8);color:#fff}
+.mc .tg{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}
+.mc h4{margin:6px 0 4px;font-size:16px;line-height:1.25}
+.mc .kc{color:var(--kcal);font-weight:700;font-size:13px}.mc .pr{color:var(--prot);font-weight:700;font-size:13px}
+.mc .vr{width:100%;min-height:40px;margin-top:8px;font-size:14px}
+.mc.skip{opacity:.5}
+.tot{display:flex;gap:14px;flex-wrap:wrap;align-items:baseline}
+.tot b{font-size:22px}
+/* receta */
+#rd{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch}
+#rd .hero{position:relative;height:min(42vh,340px)}
+#rd .hero svg{width:100%;height:100%;display:block}
+#rd .xb{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:12px;width:44px;height:44px;border-radius:50%;background:rgba(10,10,17,.7);padding:0;min-height:0;font-size:20px}
+#rd .body{max-width:680px;margin:-26px auto 0;position:relative;background:var(--bg);border-radius:24px 24px 0 0;padding:20px 16px calc(120px + env(safe-area-inset-bottom))}
+#rd .ctx{font-size:13px;font-weight:800;letter-spacing:.4px;color:var(--vio)}
+#rd h2{font-size:28px;line-height:1.12;margin:6px 0 10px;text-wrap:balance}
+.mac{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.mac span{padding:6px 12px;border-radius:99px;font-weight:700;font-size:14px;background:var(--rise)}
+.mac .p{background:rgba(110,231,183,.14);color:var(--prot)}.mac .k{background:rgba(253,186,116,.16);color:var(--kcal)}
+.ingl{list-style:none;margin:8px 0 0;padding:0}
+.ingl li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ingl li span:last-child{color:var(--mute);text-align:right;white-space:nowrap}
+.ingl li.sub span:first-child::after{content:" (cambiado)";color:var(--vio);font-size:12px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0 0}
+.steps li{counter-increment:s;position:relative;padding:12px 0 12px 44px;border-bottom:1px solid var(--line)}
+.steps li::before{content:counter(s);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;background:rgba(167,139,250,.18);color:var(--vio);font-weight:800;display:flex;align-items:center;justify-content:center}
+.steps li.ok{opacity:.5;text-decoration:line-through}
+.tmr{min-height:34px;padding:0 10px;font-size:13px;margin-top:6px;border-radius:99px}
+#timer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:70;background:#fff;color:#000;border-radius:99px;padding:8px 8px 8px 18px;display:flex;align-items:center;gap:12px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#timer button{min-height:36px;background:#111;color:#fff;border:0;border-radius:99px;font-size:14px}
+table.calc{width:100%;border-collapse:collapse;font-size:14px}
+table.calc td,table.calc th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right}
+table.calc td:first-child,table.calc th:first-child{text-align:left}
+.shop h3{margin:18px 0 6px}
+.shop label{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.shop input{width:22px;min-height:22px;height:22px;flex:none;accent-color:var(--ok)}
+.shop label.ok span{text-decoration:line-through;color:var(--mute)}
+.shop .q{margin-left:auto;color:var(--mute);white-space:nowrap;text-align:right}
+.rlist{display:grid;gap:10px}
+.rl{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:center;padding:8px;text-align:left;width:100%;font-weight:400;justify-content:stretch;color:var(--ink)}
+.rl .im{width:84px;height:84px;border-radius:12px;overflow:hidden}.rl .im svg{width:100%;height:100%;display:block}
+</style>
+</head>
+<body>
+<div id="ob" class="hidden"></div>
+<div id="prep" class="hidden"></div>
+<div id="app" class="hidden">
+  <header class="top"><img src="icon-192.png" alt=""><h1>Menú semanal</h1><span class="sp"></span><button id="bInst" class="hidden" style="min-height:40px;font-size:14px">Instalar app</button></header>
+  <main id="main"></main>
+  <nav class="tabs" id="tabs"></nav>
+</div>
+<div id="rd" class="hidden"></div>
+<input type="file" id="fFoto" accept="image/*" capture="environment" class="hidden">
+<input type="file" id="fImp" accept="application/json,.json" class="hidden">
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+/* Base común: utilidades, base de datos en el equipo, instalación y modo sin internet */
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+};
+const pad2 = n => String(n).padStart(2, '0');
+const ymd = d => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+const hoy = () => ymd(new Date());
+const parseYmd = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1); };
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const MES3 = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const fechaCorta = s => { const d = parseYmd(s); return d.getDate() + ' ' + MES3[d.getMonth()] + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : ''); };
+const soles = (n, mon) => (mon === 'USD' ? 'US$ ' : 'S/ ') + (Number(n) || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const tick = () => new Promise(r => setTimeout(r, 0));
+
+let _tt;
+function toast(m, ms) { const t = $('toast'); if (!t) return; t.textContent = m; t.classList.add('on'); clearTimeout(_tt); _tt = setTimeout(() => t.classList.remove('on'), ms || 2400); }
+
+/* hoja inferior (diálogo) */
+function sheet(html, onMount) {
+  const bg = document.createElement('div'); bg.className = 'sheet-bg';
+  bg.innerHTML = '<div class="sheet" role="dialog" aria-modal="true">' + html + '</div>';
+  const close = () => { bg.remove(); document.removeEventListener('keydown', key); };
+  const key = e => { if (e.key === 'Escape') close(); };
+  bg.addEventListener('click', e => { if (e.target === bg || e.target.closest('[data-close]')) close(); });
+  document.addEventListener('keydown', key);
+  document.body.appendChild(bg);
+  if (onMount) onMount(bg.firstChild, close);
+  return close;
+}
+function confirmar(msg, si, fn) {
+  sheet('<h3>' + esc(msg) + '</h3><div class="grid2" style="margin-top:16px"><button data-close>Cancelar</button><button class="pri" id="cfOk">' + esc(si || 'Sí') + '</button></div>',
+    (el, close) => { el.querySelector('#cfOk').onclick = () => { close(); fn(); }; });
+}
+
+/* IndexedDB sencilla: tablas con clave 'id' */
+function DBX(name, stores, ver) {
+  let p;
+  const open = () => p || (p = new Promise((res, rej) => {
+    const r = indexedDB.open(name, ver || 1);
+    r.onupgradeneeded = () => { stores.forEach(s => { if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s, { keyPath: 'id' }); }); };
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  }));
+  const tx = async (s, mode, fn) => { const db = await open(); return new Promise((res, rej) => { const t = db.transaction(s, mode), st = t.objectStore(s); let out; const r = fn(st); if (r) r.onsuccess = () => { out = r.result; }; t.oncomplete = () => res(out); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); }); };
+  return {
+    all: s => tx(s, 'readonly', st => st.getAll()).then(v => v || []),
+    get: (s, id) => tx(s, 'readonly', st => st.get(id)),
+    put: (s, v) => tx(s, 'readwrite', st => st.put(v)),
+    del: (s, id) => tx(s, 'readwrite', st => st.delete(id)),
+    clear: s => tx(s, 'readwrite', st => st.clear())
+  };
+}
+/* pide al navegador que no borre los datos guardados */
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { }
+
+/* imágenes */
+function blobToDataURL(b) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); }); }
+async function dataURLToBlob(u) { return (await fetch(u)).blob(); }
+async function loadBitmap(blob) {
+  if (window.createImageBitmap) { try { return await createImageBitmap(blob, { imageOrientation: 'from-image' }); } catch (e) { try { return await createImageBitmap(blob); } catch (e2) { } } }
+  return new Promise((res, rej) => { const u = URL.createObjectURL(blob), i = new Image(); i.onload = () => { res(i); }; i.onerror = rej; i.src = u; });
+}
+function canvasOf(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+function toBlob(c, type, q) { return new Promise(res => c.toBlob(res, type || 'image/jpeg', q || 0.85)); }
+/* reduce una foto a un lado máximo y la devuelve como JPEG */
+async function shrink(blob, max, q) {
+  const bm = await loadBitmap(blob), w = bm.width, h = bm.height, s = Math.min(1, max / Math.max(w, h));
+  const c = canvasOf(Math.round(w * s), Math.round(h * s)); c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height);
+  if (bm.close) bm.close();
+  return toBlob(c, 'image/jpeg', q || 0.82);
+}
+
+/* compartir o descargar un archivo */
+async function compartirArchivo(blob, nombre, tipo) {
+  const f = new File([blob], nombre, { type: tipo || blob.type });
+  if (navigator.canShare && navigator.canShare({ files: [f] })) {
+    try { await navigator.share({ files: [f], title: nombre }); return true; } catch (e) { if (e && e.name === 'AbortError') return false; }
+  }
+  descargar(blob, nombre); return true;
+}
+function descargar(blob, nombre) {
+  const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 60000);
+}
+
+/* instalación como app */
+let BIP = null;
+const standalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+const esIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); BIP = e; const b = $('bInst'); if (b) b.classList.remove('hidden'); });
+window.addEventListener('appinstalled', () => { const b = $('bInst'); if (b) b.classList.add('hidden'); toast('App instalada'); });
+function initInstall() {
+  const b = $('bInst'); if (!b) return;
+  if (standalone()) { b.classList.add('hidden'); return; }
+  if (esIOS()) b.classList.remove('hidden');
+  b.onclick = async () => {
+    if (BIP) { BIP.prompt(); try { await BIP.userChoice; } catch (e) { } BIP = null; b.classList.add('hidden'); return; }
+    sheet('<h3>Instalar en tu ' + (esIOS() ? 'iPhone' : 'equipo') + '</h3>' + (esIOS()
+      ? '<ol class="stack" style="padding-left:20px"><li>Abre esta página en <b>Safari</b>.</li><li>Toca el botón <b>Compartir</b> (el cuadrado con la flecha hacia arriba).</li><li>Elige <b>Agregar a inicio</b> y luego <b>Agregar</b>.</li></ol>'
+      : '<p>En Chrome o Edge, usa el ícono de instalar al final de la barra de direcciones, o el menú ⋮ → <b>Instalar app</b>. En Android: menú ⋮ → <b>Agregar a la pantalla principal</b>.</p>') +
+      '<button class="pri big" data-close style="margin-top:14px">Entendido</button>');
+  };
+}
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { }));
+}
+
+window.MENU_DB={"I":{"pechuga":["Pechuga de pollo",120,22.5,0,2.6,18,"Carnes y aves","ave",0,""],"pierna":["Pierna de pollo sin piel",121,19.7,0,4.1,12,"Carnes y aves","ave",0,""],"carne_molida":["Carne molida de res",176,20,0,10,28,"Carnes y aves","res",0,""],"bistec":["Bistec de res (tapa o cadera)",140,22,0,5,34,"Carnes y aves","res",0,""],"jamon_pavo":["Jamón de pavo",104,17,2,3,38,"Carnes y aves","ave",0,""],"bonito":["Bonito (filete)",140,24,0,4.5,13,"Pescados y mariscos","pescado",0,""],"merluza":["Merluza (filete)",80,18,0,0.8,17,"Pescados y mariscos","pescado",0,""],"trucha":["Trucha",141,20,0,6.6,24,"Pescados y mariscos","pescado",0,""],"pota":["Pota (limpia)",80,15,2,1,12,"Pescados y mariscos","marisco",0,""],"atun":["Atún en agua (escurrido)",116,26,0,1,42,"Pescados y mariscos","pescado",140,"lata"],"huevo":["Huevo",143,12.6,0.7,9.5,10,"Huevos y lácteos","huevo",55,"huevo"],"clara":["Clara de huevo",52,11,0.7,0.2,10,"Huevos y lácteos","huevo",30,"clara"],"leche":["Leche fresca",61,3.2,4.8,3.3,5.5,"Huevos y lácteos","lacteo",0,""],"leche_evap":["Leche evaporada",134,6.8,10,7.6,11,"Huevos y lácteos","lacteo",0,""],"yogurt":["Yogurt natural sin azúcar",61,3.5,4.7,3.3,9,"Huevos y lácteos","lacteo",0,""],"yogurt_griego":["Yogurt griego natural",59,10,3.6,0.4,22,"Huevos y lácteos","lacteo",0,""],"queso_fresco":["Queso fresco",260,17,3,20,26,"Huevos y lácteos","lacteo",0,""],"mozzarella":["Queso mozzarella",280,28,3,17,40,"Huevos y lácteos","lacteo",0,""],"cottage":["Queso cottage",81,10.5,4.3,2.3,32,"Huevos y lácteos","lacteo",0,""],"parmesano":["Queso parmesano rallado",431,38,4,29,80,"Huevos y lácteos","lacteo",0,""],"mantequilla":["Mantequilla",717,0.9,0.1,81,42,"Huevos y lácteos","lacteo",0,""],"leche_almendra":["Leche de almendras sin azúcar",15,0.6,0.3,1.2,14,"Huevos y lácteos","frutoseco",0,""],"tofu":["Tofu firme",144,15.8,2.8,8.7,22,"Huevos y lácteos","soya",0,""],"arroz":["Arroz",360,6.6,79,0.6,4.8,"Abarrotes","carbo",0,""],"quinua":["Quinua",368,14,64,6,14,"Abarrotes","",0,""],"avena":["Avena en hojuelas",389,16.9,66,6.9,9,"Abarrotes","gluten",0,""],"fideos":["Fideos (spaghetti o tallarín)",371,13,75,1.5,7,"Abarrotes","carbo gluten",0,""],"fideos_corto":["Fideos tornillo o canuto",371,13,75,1.5,7,"Abarrotes","carbo gluten",0,""],"harina":["Harina de trigo",364,10,76,1,5,"Abarrotes","gluten",0,""],"lentejas":["Lentejas",352,24.6,63,1.1,9,"Menestras y granos","",0,""],"canario":["Frejol canario",340,22,62,1.5,12,"Menestras y granos","",0,""],"frijol_negro":["Frijol negro",341,21.6,62,1.4,11,"Menestras y granos","",0,""],"garbanzo":["Garbanzos",364,19,61,6,11,"Menestras y granos","",0,""],"soya_text":["Soya texturizada",340,50,30,1,12,"Menestras y granos","soya",0,""],"aceite":["Aceite vegetal",884,0,0,100,11,"Abarrotes","",0,""],"aceite_oliva":["Aceite de oliva",884,0,0,100,48,"Abarrotes","",0,""],"mani_crema":["Mantequilla de maní",588,25,20,50,32,"Abarrotes","frutoseco",0,""],"mani":["Maní tostado sin sal",567,25.8,16,49,18,"Abarrotes","frutoseco",0,""],"nueces":["Nueces",654,15,14,65,50,"Abarrotes","frutoseco",0,""],"pasas":["Pasas",299,3,79,0.5,18,"Abarrotes","",0,""],"chia":["Semillas de chía",486,16.5,42,30.7,25,"Abarrotes","",0,""],"linaza":["Linaza molida",534,18,29,42,15,"Abarrotes","",0,""],"miel":["Miel de abeja",304,0.3,82,0,32,"Abarrotes","miel",0,""],"azucar":["Azúcar rubia",387,0,100,0,4.5,"Abarrotes","",0,""],"cacao":["Cacao en polvo sin azúcar",228,19.6,58,13.7,45,"Abarrotes","",0,""],"galleta_arroz":["Galletas de arroz",387,8,81,2.8,30,"Abarrotes","",9,"galleta"],"tomate_lata":["Tomate triturado (lata o caja)",32,1.6,7,0.3,10,"Abarrotes","",0,""],"pasta_tomate":["Pasta de tomate",82,4.3,19,0.5,12,"Abarrotes","",0,""],"aceitunas":["Aceitunas de botija",115,0.8,6,10.7,25,"Abarrotes","",0,""],"pan_integral":["Pan integral de molde",250,12,41,3.5,15,"Panadería","carbo gluten",30,"tajada"],"pan_frances":["Pan francés",280,9,55,2.5,10,"Panadería","carbo gluten",40,"pan"],"tortilla":["Tortillas de trigo",310,8,52,8,22,"Panadería","carbo gluten",30,"tortilla"],"papa":["Papa blanca",77,2,17,0.1,2.8,"Verduras","carbo",0,""],"papa_amarilla":["Papa amarilla",97,2.1,21,0.2,4.5,"Verduras","carbo",0,""],"camote":["Camote",86,1.6,20,0.1,3,"Verduras","",0,""],"yuca":["Yuca",160,1.4,38,0.3,3.2,"Verduras","carbo",0,""],"choclo":["Choclo desgranado",86,3.3,19,1.4,7,"Verduras","",0,""],"arvejas":["Arvejas frescas",81,5.4,14.5,0.4,9,"Verduras","",0,""],"cebolla":["Cebolla roja",40,1.1,9.3,0.1,3.5,"Verduras","",0,""],"tomate":["Tomate",18,0.9,3.9,0.2,4.5,"Verduras","",0,""],"ajo":["Ajo",149,6.4,33,0.5,16,"Verduras","",5,"diente"],"kion":["Kion (jengibre)",80,1.8,18,0.8,12,"Verduras","",0,""],"zanahoria":["Zanahoria",41,0.9,9.6,0.2,3,"Verduras","",0,""],"brocoli":["Brócoli",34,2.8,6.6,0.4,9,"Verduras","",0,""],"espinaca":["Espinaca",23,2.9,3.6,0.4,10,"Verduras","",0,""],"lechuga":["Lechuga",15,1.4,2.9,0.2,7,"Verduras","",0,""],"pepino":["Pepino",15,0.7,3.6,0.1,4,"Verduras","",0,""],"pimiento":["Pimiento",26,1,6,0.3,7,"Verduras","",0,""],"zapallo":["Zapallo macre",26,1,6.5,0.1,3.5,"Verduras","",0,""],"zapallito":["Zapallito italiano",17,1.2,3.1,0.3,6,"Verduras","",0,""],"champinones":["Champiñones",22,3.1,3.3,0.3,20,"Verduras","",0,""],"vainitas":["Vainitas",31,1.8,7,0.2,6,"Verduras","",0,""],"apio":["Apio",16,0.7,3,0.2,5,"Verduras","",0,""],"palta":["Palta",160,2,8.5,14.7,10,"Verduras","",0,""],"culantro":["Culantro",23,2.1,3.7,0.5,12,"Verduras","",0,""],"perejil":["Perejil",36,3,6.3,0.8,12,"Verduras","",0,""],"albahaca":["Albahaca",23,3.2,2.7,0.6,15,"Verduras","",0,""],"aji_amarillo":["Ají amarillo molido",40,1,8,0.5,22,"Condimentos y salsas","",0,""],"aji_panca":["Ají panca molido",60,2,10,2,22,"Condimentos y salsas","",0,""],"limon":["Limón (jugo)",22,0.4,6.9,0.2,6,"Frutas","",0,""],"platano":["Plátano de seda",89,1.1,22.8,0.3,4,"Frutas","",120,"plátano"],"platano_verde":["Plátano bellaco (verde)",122,1.3,32,0.4,4,"Frutas","",0,""],"manzana":["Manzana",52,0.3,13.8,0.2,7,"Frutas","",160,"manzana"],"fresa":["Fresas",32,0.7,7.7,0.3,10,"Frutas","",0,""],"papaya":["Papaya",43,0.5,10.8,0.3,4.5,"Frutas","",0,""],"mango":["Mango",60,0.8,15,0.4,7,"Frutas","",0,""],"arandanos":["Arándanos",57,0.7,14.5,0.3,30,"Frutas","",0,""],"soya":["Sillao (salsa de soya)",53,8,4.9,0.6,14,"Condimentos y salsas","gluten soya",0,""],"vinagre":["Vinagre",18,0,0.1,0,6,"Condimentos y salsas","",0,""],"mostaza":["Mostaza",66,4,5,4,15,"Condimentos y salsas","",0,""],"curry":["Curry en polvo",325,14,56,14,60,"Condimentos y salsas","",0,""],"especias":["Sal, pimienta y especias",0,0,0,0,0,"Condimentos y salsas","despensa",0,""]},"R":[{"id":"huevos_espinaca","n":"Huevos revueltos con espinacas y pan integral","slots":["desayuno"],"var":"caliente","t":10,"eq":["fogon"],"est":["rapida","fit"],"ing":[["huevo",110],["espinaca",60],["cebolla",20],["tomate",50],["aceite",5],["pan_integral",60],["especias",0]],"pasos":["Lava la espinaca, sécala y pícala gruesa. Pica la cebolla en cuadraditos y corta el tomate en rodajas.","Calienta el aceite en una sartén a fuego medio y sofríe la cebolla 2 min, hasta que se vea transparente.","Agrega la espinaca y remueve 1 min, solo hasta que se marchite.","Bate los huevos con una pizca de sal y pimienta, viértelos en la sartén y mueve suavemente con una espátula 2 min, hasta que cuajen pero sigan jugosos.","Tuesta el pan y sirve los huevos encima o al lado, con las rodajas de tomate."],"lote":false,"nota":""},{"id":"avena_platano_mani","n":"Avena cocida con leche, plátano y mantequilla de maní","slots":["desayuno"],"var":"caliente","t":10,"eq":["fogon|micro"],"est":["rapida","peruana"],"ing":[["avena",60],["leche",250],["platano",100],["mani_crema",15],["especias",0]],"pasos":["Pon la leche y la avena en una olla con una rama de canela (o una pizca de canela molida).","Cocina a fuego medio-bajo 5 a 6 min, removiendo seguido para que no se pegue, hasta que espese. En microondas: 2 min, remueve y 1 min más.","Corta el plátano en rodajas.","Sirve la avena, coloca el plátano encima y termina con la mantequilla de maní."],"lote":false,"nota":""},{"id":"pan_palta_huevo","n":"Pan con palta, tomate y huevo","slots":["desayuno"],"var":"caliente","t":10,"eq":["fogon"],"est":["rapida","peruana"],"ing":[["pan_integral",70],["palta",60],["huevo",55],["tomate",40],["limon",5],["especias",0]],"pasos":["Pon el huevo en agua hirviendo 7 min para que quede con la yema cremosa (10 min si lo quieres duro). Pásalo a agua fría y pélalo.","Mientras, tuesta el pan.","Aplasta la palta con el limón, sal y pimienta.","Unta la palta sobre el pan, agrega rodajas de tomate y el huevo en láminas. Termina con pimienta."],"lote":false,"nota":""},{"id":"bowl_yogurt_fruta","n":"Bowl de yogurt griego con fresas, plátano, avena y chía","slots":["desayuno"],"var":"frio","t":5,"eq":[],"est":["rapida","fit"],"ing":[["yogurt_griego",200],["fresa",80],["platano",60],["avena",30],["chia",10],["miel",10]],"pasos":["Lava las fresas y córtalas en cuartos. Corta el plátano en rodajas.","Pon el yogurt en un bowl.","Cubre con la fruta, la avena cruda y la chía.","Termina con un hilo de miel. Si lo dejas listo de noche, agrega la avena en la mañana para que quede crocante."],"lote":false,"nota":""},{"id":"tortilla_verduras","n":"Tortilla de verduras con queso fresco y pan","slots":["desayuno"],"var":"caliente","t":15,"eq":["fogon"],"est":["fit","familiar"],"ing":[["huevo",110],["clara",60],["zapallito",60],["pimiento",30],["cebolla",20],["queso_fresco",30],["aceite",5],["pan_frances",40],["especias",0]],"pasos":["Pica el zapallito, el pimiento y la cebolla en cubos pequeños.","Calienta el aceite en una sartén antiadherente a fuego medio y saltea las verduras 4 min, hasta que estén tiernas. Sazona con sal y pimienta.","Bate los huevos con las claras y viértelos sobre las verduras. Baja el fuego.","Desmenuza el queso fresco encima, tapa la sartén y cocina 4 min, hasta que la superficie esté cuajada.","Dobla la tortilla por la mitad y sirve con el pan."],"lote":false,"nota":""},{"id":"panqueques_avena","n":"Panqueques de avena y plátano","slots":["desayuno"],"var":"caliente","t":20,"eq":["fogon","licuadora"],"est":["familiar"],"ing":[["avena",50],["huevo",55],["platano",100],["leche",60],["aceite",3],["miel",10],["especias",0]],"pasos":["Licúa la avena, el huevo, el plátano, la leche y una pizca de canela 30 seg, hasta tener una mezcla espesa.","Deja reposar la mezcla 5 min para que la avena se hidrate.","Calienta una sartén antiadherente a fuego medio-bajo y pásale una servilleta con unas gotas de aceite.","Vierte 3 cucharadas de mezcla por panqueque. Cocina 2 min hasta que salgan burbujas, voltea y cocina 1 min más.","Sirve apilados con la miel por encima."],"lote":false,"nota":""},{"id":"quinua_manzana","n":"Quinua con manzana y pan con queso fresco","slots":["desayuno"],"var":"caliente","t":25,"eq":["fogon"],"est":["peruana"],"ing":[["quinua",40],["manzana",100],["azucar",10],["pan_frances",40],["queso_fresco",40],["especias",0]],"pasos":["Lava bien la quinua frotándola entre las manos bajo el chorro, hasta que el agua deje de hacer espuma (así no queda amarga).","Ponla en una olla con 3 tazas de agua por cada taza de quinua, la manzana pelada y picada, una rama de canela y 2 clavos de olor.","Cocina a fuego medio 20 min, hasta que la quinua se abra y la manzana esté suave.","Endulza con el azúcar y licúa la mitad si la quieres más espesa.","Sirve caliente con el pan relleno de queso fresco."],"lote":false,"nota":""},{"id":"pan_pollo","n":"Pan con pollo deshilachado","slots":["desayuno"],"var":"caliente","t":25,"eq":["fogon"],"est":["peruana","familiar"],"ing":[["pechuga",100],["pan_frances",80],["lechuga",20],["tomate",40],["yogurt_griego",20],["mostaza",5],["especias",0]],"pasos":["Cocina la pechuga en agua con sal, un diente de ajo y una rama de apio 18 min, hasta que esté bien cocida. Déjala entibiar.","Deshilacha el pollo con dos tenedores.","Mezcla el yogurt con la mostaza y una pizca de sal; une con el pollo.","Abre los panes y rellénalos con lechuga, tomate en rodajas y el pollo.","Consejo: cocina más pollo de una vez y guárdalo en la refri hasta 3 días."],"lote":false,"nota":""},{"id":"batido_mani","n":"Batido de plátano, avena y mantequilla de maní","slots":["desayuno"],"var":"frio","t":5,"eq":["licuadora"],"est":["rapida"],"ing":[["leche",300],["platano",120],["avena",30],["mani_crema",15],["cacao",5]],"pasos":["Pela el plátano. Si lo tienes congelado en trozos, el batido queda más cremoso.","Pon todo en la licuadora: leche, plátano, avena, mantequilla de maní y cacao.","Licúa 40 seg a velocidad alta hasta que no queden grumos.","Sirve de inmediato."],"lote":false,"nota":""},{"id":"camote_huevo_queso","n":"Camote sancochado con huevos y queso fresco","slots":["desayuno"],"var":"caliente","t":25,"eq":["fogon"],"est":["peruana"],"ing":[["camote",150],["huevo",110],["queso_fresco",30],["especias",0]],"pasos":["Lava el camote, córtalo en rodajas gruesas y sancóchalo en agua con sal 15 a 18 min, hasta que un cuchillo entre fácil.","En otra olla cocina los huevos 9 min, pásalos a agua fría y pélalos.","Corta el queso fresco en tajadas.","Sirve el camote con los huevos en mitades y el queso. Agrega sal y pimienta al gusto."],"lote":false,"nota":""},{"id":"omelette_champi","n":"Omelette de champiñones y jamón de pavo","slots":["desayuno"],"var":"caliente","t":12,"eq":["fogon"],"est":["fit","rapida"],"ing":[["huevo",110],["clara",60],["champinones",60],["jamon_pavo",40],["cebolla",15],["aceite",4],["pan_integral",50],["especias",0]],"pasos":["Limpia los champiñones con un papel húmedo y córtalos en láminas. Pica la cebolla y el jamón.","Saltea la cebolla y los champiñones en el aceite a fuego medio-alto 4 min, hasta que doren. Agrega el jamón y retira.","Bate los huevos con las claras, sal y pimienta. Vierte en la misma sartén a fuego medio-bajo.","Cuando los bordes cuajen (2 min), pon el relleno en una mitad, dobla y cocina 1 min más.","Sirve con el pan tostado."],"lote":false,"nota":""},{"id":"papaya_yogurt","n":"Papaya con yogurt griego, avena y linaza","slots":["desayuno"],"var":"frio","t":5,"eq":[],"est":["rapida","fit"],"ing":[["papaya",250],["yogurt_griego",150],["avena",20],["miel",8],["linaza",8]],"pasos":["Pela la papaya, retira las pepas y córtala en cubos.","Sirve la papaya en un bowl y cubre con el yogurt.","Espolvorea la avena y la linaza, y termina con la miel."],"lote":false,"nota":""},{"id":"tostadas_francesas","n":"Tostadas francesas con fresas","slots":["desayuno"],"var":"caliente","t":15,"eq":["fogon"],"est":["familiar"],"ing":[["pan_integral",80],["huevo",55],["leche",60],["mantequilla",5],["fresa",100],["miel",10],["especias",0]],"pasos":["Bate el huevo con la leche y una pizca de canela y esencia de vainilla.","Pasa cada tajada de pan por la mezcla, unos segundos por lado.","Derrite la mantequilla en una sartén a fuego medio y dora el pan 2 min por lado.","Sirve con las fresas en láminas y la miel."],"lote":false,"nota":""},{"id":"arroz_pollo","n":"Arroz con pollo y arvejas","slots":["almuerzo","cena"],"var":"caliente","t":50,"eq":["fogon"],"est":["peruana","familiar"],"ing":[["pierna",160],["arroz",75],["culantro",15],["arvejas",40],["zanahoria",30],["choclo",30],["pimiento",20],["cebolla",40],["ajo",5],["aji_amarillo",10],["aceite",8],["especias",0]],"pasos":["Licúa el culantro (solo hojas) con medio vaso de agua. Pica la cebolla, el ajo y el pimiento; corta la zanahoria en cubitos.","Sazona el pollo con sal, pimienta y comino. Dóralo en el aceite caliente 4 min por lado y retíralo.","En la misma olla sofríe la cebolla, el ajo y el ají amarillo 5 min a fuego medio, hasta que la cebolla esté suave.","Agrega el culantro licuado y cocina 2 min. Vuelve a poner el pollo, cubre con agua y cocina tapado 20 min.","Retira el pollo. Mide el caldo: necesitas 1½ tazas por cada taza de arroz (completa con agua si falta).","Agrega el arroz lavado, las arvejas, la zanahoria, el choclo y el pimiento. Prueba la sal. Cocina a fuego alto hasta que se seque la superficie.","Baja al mínimo, coloca el pollo encima, tapa y cocina 15 min más sin destapar. Sirve con sarsa criolla si quieres."],"lote":true,"nota":""},{"id":"lomo_saltado","n":"Lomo saltado con papas al horno y arroz","slots":["almuerzo","cena"],"var":"caliente","t":35,"eq":["fogon","horno|freidora"],"est":["peruana"],"ing":[["bistec",150],["cebolla",80],["tomate",100],["aji_amarillo",8],["soya",10],["vinagre",5],["ajo",5],["papa_amarilla",150],["arroz",55],["aceite",10],["culantro",5],["especias",0]],"pasos":["Corta las papas en bastones, mézclalas con un tercio del aceite y sal, y hornéalas a 220 °C 25 min (o 18 min en freidora de aire a 200 °C), volteando a la mitad.","Cocina el arroz: dóralo con una cucharadita de aceite y ajo, agrega agua (1½ por 1), sal, y cocina tapado 18 min a fuego bajo.","Corta la carne en tiras, sazona con sal, pimienta y comino. Corta la cebolla en gajos gruesos y el tomate en gajos sin pepas.","Calienta el resto del aceite en una sartén grande a fuego muy alto hasta que humee. Sella la carne en dos tandas, 1 min por tanda, y retírala.","Saltea la cebolla con el ajo y el ají 1 min (debe quedar crocante), agrega la carne, el sillao y el vinagre por el borde de la sartén.","Añade el tomate y el culantro picado, mezcla 30 seg y apaga. Sirve de inmediato con las papas y el arroz."],"lote":false,"nota":""},{"id":"aji_pollo","n":"Ají de pollo ligero","slots":["almuerzo","cena"],"var":"caliente","t":45,"eq":["fogon","licuadora"],"est":["peruana","familiar"],"ing":[["pechuga",140],["pan_frances",30],["leche_evap",60],["aji_amarillo",25],["cebolla",50],["ajo",5],["parmesano",10],["nueces",8],["papa_amarilla",150],["arroz",50],["huevo",27],["aceitunas",10],["aceite",8],["especias",0]],"pasos":["Cocina la pechuga en agua con sal 18 min. Guarda el caldo y deshilacha el pollo.","Remoja el pan en la leche evaporada. Sancocha las papas 20 min y el huevo 10 min.","Cocina el arroz (1½ tazas de agua por taza de arroz, 18 min a fuego bajo).","Sofríe la cebolla picada fina y el ajo en el aceite 8 min a fuego medio-bajo, hasta que estén dorados. Agrega el ají amarillo y cocina 3 min.","Licúa el pan remojado con las nueces y medio vaso de caldo. Agrégalo al sofrito y cocina 5 min removiendo.","Incorpora el pollo y el parmesano. Si espesa mucho, añade caldo. Ajusta la sal.","Sirve sobre las papas en rodajas, con arroz, el huevo y la aceituna."],"lote":true,"nota":""},{"id":"seco_pollo","n":"Seco de pollo con frejoles","slots":["almuerzo","cena"],"var":"caliente","t":70,"eq":["fogon"],"est":["peruana","familiar"],"ing":[["pierna",170],["culantro",25],["cebolla",50],["aji_amarillo",10],["ajo",5],["zapallo",40],["arvejas",30],["zanahoria",30],["canario",50],["arroz",45],["aceite",8],["especias",0]],"pasos":["La noche anterior remoja los frejoles en agua. Al día siguiente cocínalos en agua nueva 50 min (o 20 min en olla a presión) hasta que estén suaves; sazona con sal al final.","Licúa el culantro y el zapallo con un poco de agua.","Dora el pollo sazonado en el aceite y retíralo. En la misma olla sofríe la cebolla picada, el ajo y el ají amarillo 6 min.","Añade lo licuado y cocina 3 min. Regresa el pollo, agrega agua hasta cubrir a medias y cocina tapado 25 min.","Agrega las arvejas y la zanahoria en cubos y cocina 10 min más, hasta que el jugo espese.","Mientras, prepara el arroz. Sirve el seco con frejoles y arroz."],"lote":true,"nota":"Con olla a presión el tiempo baja a unos 45 min."},{"id":"lentejas_arroz","n":"Lentejas guisadas con arroz y huevo frito","slots":["almuerzo","cena"],"var":"caliente","t":45,"eq":["fogon"],"est":["peruana","familiar"],"ing":[["lentejas",70],["arroz",60],["cebolla",40],["tomate",50],["ajo",5],["zanahoria",30],["aji_panca",8],["huevo",55],["aceite",8],["especias",0]],"pasos":["Lava las lentejas y cocínalas en agua (3 veces su volumen) 25 min, hasta que estén suaves pero enteras.","Sofríe la cebolla, el ajo y el tomate picados con el ají panca y comino en dos tercios del aceite, 8 min a fuego medio.","Agrega el sofrito y la zanahoria rallada a las lentejas; cocina 10 min más removiendo. Sazona con sal.","Cocina el arroz (1½ tazas de agua por taza, 18 min a fuego bajo).","Fríe el huevo en el resto del aceite y sirve sobre las lentejas con el arroz."],"lote":true,"nota":""},{"id":"tallarin_saltado","n":"Tallarín saltado de pollo","slots":["almuerzo","cena"],"var":"caliente","t":25,"eq":["fogon"],"est":["asiatica","peruana","rapida"],"ing":[["fideos",80],["pechuga",130],["cebolla",60],["tomate",80],["pimiento",40],["kion",5],["ajo",5],["soya",15],["aceite",10],["especias",0]],"pasos":["Cocina los fideos en agua hirviendo con sal según el paquete (8 a 10 min), cuélalos y pásales un chorrito de aceite.","Corta el pollo en tiras y sazónalo con sal, pimienta y la mitad del sillao.","En sartén o wok bien caliente con el aceite, saltea el pollo 4 min hasta dorar. Retíralo.","Saltea la cebolla en gajos, el pimiento en tiras, el ajo y el kion picados 2 min a fuego alto.","Agrega el tomate, el pollo, los fideos y el resto del sillao. Mezcla 1 min a fuego alto y sirve."],"lote":false,"nota":""},{"id":"sudado_pescado","n":"Sudado de pescado con yuca","slots":["almuerzo","cena"],"var":"caliente","t":30,"eq":["fogon"],"est":["peruana"],"ing":[["bonito",180],["cebolla",70],["tomate",100],["aji_amarillo",10],["ajo",5],["culantro",10],["yuca",150],["arroz",40],["aceite",6],["limon",5],["especias",0]],"pasos":["Pela la yuca, córtala en trozos y sancóchala en agua con sal 20 a 25 min, hasta que esté tierna.","Sazona el pescado con sal, pimienta, comino y el limón.","En una olla ancha calienta el aceite y sofríe el ajo y el ají amarillo 2 min.","Haz una cama con la cebolla en gajos y el tomate en rodajas. Coloca el pescado encima.","Agrega medio vaso de agua, tapa y cocina a fuego medio 8 a 10 min, hasta que el pescado se separe fácil.","Espolvorea culantro picado. Sirve con la yuca, el arroz y el jugo del sudado."],"lote":false,"nota":""},{"id":"arroz_chaufa","n":"Arroz chaufa de pollo","slots":["almuerzo","cena"],"var":"caliente","t":20,"eq":["fogon"],"est":["asiatica","peruana","rapida"],"ing":[["arroz",75],["pechuga",120],["huevo",55],["cebolla",30],["pimiento",30],["kion",5],["soya",15],["aceite",10],["especias",0]],"pasos":["Usa arroz cocido del día anterior (frío queda suelto). Si no tienes, cocínalo y extiéndelo en una bandeja 15 min para que se enfríe.","Corta el pollo en cubos, sazona con sal y un poco de sillao y saltéalo en la mitad del aceite a fuego alto 5 min. Retira.","Bate el huevo, haz una tortilla delgada, córtala en tiras y reserva.","En el resto del aceite saltea el kion picado, la cebolla y el pimiento 1 min a fuego alto.","Agrega el arroz y saltea 3 min, moviendo constantemente. Añade el pollo, la tortilla y el sillao, mezcla 1 min y sirve."],"lote":false,"nota":""},{"id":"pollo_horno","n":"Pollo al horno con papas y verduras","slots":["almuerzo","cena"],"var":"caliente","t":60,"eq":["horno"],"est":["familiar"],"ing":[["pierna",200],["papa",200],["zanahoria",60],["cebolla",50],["brocoli",80],["ajo",5],["limon",10],["aceite",10],["especias",0]],"pasos":["Precalienta el horno a 200 °C.","Marina el pollo con el ajo machacado, el limón, sal, pimienta, orégano y la mitad del aceite (mínimo 15 min; mejor desde la noche anterior).","Corta las papas en cuartos, la zanahoria en bastones y la cebolla en gajos. Mézclalas con el resto del aceite y sal.","Pon todo en una fuente con el pollo encima y hornea 40 min.","Agrega el brócoli en ramitos, voltea el pollo y hornea 15 min más, hasta que la piel esté dorada y el jugo salga transparente."],"lote":false,"nota":""},{"id":"pollo_crocante","n":"Pollo crocante en freidora de aire con camote y ensalada","slots":["almuerzo","cena"],"var":"caliente","t":30,"eq":["freidora|horno"],"est":["fit","rapida"],"ing":[["pechuga",160],["avena",20],["huevo",25],["camote",180],["lechuga",50],["tomate",60],["limon",5],["aceite",5],["especias",0]],"pasos":["Corta el camote en bastones, mézclalo con la mitad del aceite y sal, y cocínalo en la freidora de aire a 200 °C 15 min (o al horno a 220 °C 25 min).","Corta la pechuga en tiras. Sazona con sal, pimienta, paprika y ajo en polvo.","Pasa las tiras por el huevo batido y luego por la avena triturada, presionando.","Rocía con el resto del aceite y cocina en la freidora a 190 °C 12 min, volteando a la mitad.","Sirve con el camote y una ensalada de lechuga y tomate con limón."],"lote":false,"nota":""},{"id":"spaghetti_bolognesa","n":"Spaghetti a la boloñesa","slots":["almuerzo","cena"],"var":"caliente","t":35,"eq":["fogon"],"est":["italiana","familiar"],"ing":[["fideos",85],["carne_molida",120],["tomate_lata",120],["cebolla",40],["zanahoria",30],["ajo",5],["parmesano",10],["aceite",6],["especias",0]],"pasos":["Pica la cebolla, el ajo y la zanahoria muy finos.","Sofríelos en el aceite a fuego medio 6 min.","Sube el fuego, agrega la carne molida y desmenúzala con una cuchara de madera 5 min, hasta que pierda el color rosado.","Añade el tomate triturado, orégano, una hoja de laurel, sal y pimienta. Cocina tapado a fuego bajo 20 min.","Mientras, cocina los fideos en abundante agua con sal según el paquete.","Mezcla los fideos con la salsa y sirve con el parmesano."],"lote":true,"nota":""},{"id":"tacos_res","n":"Tacos de carne molida con pico de gallo y frijoles","slots":["almuerzo","cena"],"var":"caliente","t":30,"eq":["fogon"],"est":["mexicana"],"ing":[["tortilla",90],["carne_molida",120],["frijol_negro",40],["cebolla",50],["tomate",80],["culantro",8],["palta",50],["limon",15],["aceite",5],["especias",0]],"pasos":["Frijoles: remójalos la noche anterior y cocínalos 50 min (o 25 min en olla a presión) con sal y comino. O usa frijoles ya cocidos.","Pico de gallo: pica tomate, la mitad de la cebolla y el culantro; mezcla con la mitad del limón y sal.","Sofríe el resto de la cebolla en el aceite 3 min. Agrega la carne, comino, paprika, sal y pimienta y cocina 7 min.","Calienta las tortillas en una sartén seca 30 seg por lado.","Arma los tacos con carne, frijoles, pico de gallo y palta en láminas con el resto del limón."],"lote":false,"nota":""},{"id":"soya_curry","n":"Soya al curry con papas y arvejas","slots":["almuerzo","cena"],"var":"caliente","t":30,"eq":["fogon"],"est":["asiatica","fit"],"ing":[["soya_text",50],["papa",150],["arvejas",50],["cebolla",40],["tomate",60],["ajo",5],["kion",4],["curry",4],["aceite",8],["arroz",50],["especias",0]],"pasos":["Hidrata la soya texturizada en agua caliente 10 min. Exprímela bien con las manos.","Pela las papas y córtalas en cubos medianos.","Sofríe la cebolla, el ajo y el kion picados en el aceite 4 min. Agrega el curry y remueve 30 seg para que suelte el aroma.","Añade la soya, el tomate picado y las papas. Cubre con agua, sazona con sal y cocina tapado 15 min.","Agrega las arvejas y cocina 5 min más, hasta que las papas estén suaves y la salsa espese.","Sirve con arroz cocido."],"lote":true,"nota":""},{"id":"quinotto","n":"Quinotto de champiñones con pollo","slots":["almuerzo","cena"],"var":"caliente","t":30,"eq":["fogon"],"est":["peruana","italiana"],"ing":[["quinua",70],["pechuga",110],["champinones",80],["espinaca",30],["cebolla",40],["ajo",5],["leche_evap",40],["parmesano",15],["aceite",6],["especias",0]],"pasos":["Lava la quinua frotándola bajo el chorro hasta que no haga espuma. Cocínala en agua (2 por 1) 15 min y escúrrela.","Corta el pollo en cubos, sazona y dóralo en la mitad del aceite 5 min. Retira.","Sofríe la cebolla y el ajo picados en el resto del aceite 4 min. Agrega los champiñones en láminas y cocina 5 min.","Incorpora la quinua, el pollo, la espinaca, la leche evaporada y medio vaso de agua. Cocina 3 min removiendo, hasta que quede cremoso.","Apaga y mezcla con el parmesano. Ajusta la sal y la pimienta."],"lote":false,"nota":""},{"id":"pasta_atun","n":"Pasta con atún, tomate y ajo","slots":["almuerzo","cena"],"var":"caliente","t":20,"eq":["fogon"],"est":["italiana","rapida"],"ing":[["fideos",85],["atun",100],["tomate",150],["ajo",8],["aceite_oliva",10],["perejil",5],["parmesano",8],["especias",0]],"pasos":["Cocina los fideos en agua hirviendo con sal según el paquete. Guarda media taza del agua de cocción.","En una sartén calienta el aceite de oliva a fuego bajo con el ajo en láminas 2 min, sin que se queme.","Agrega el tomate picado y cocina 6 min a fuego medio, aplastándolo un poco.","Añade el atún escurrido y un poco del agua de los fideos. Cocina 1 min.","Mezcla con los fideos, termina con perejil picado y parmesano."],"lote":false,"nota":""},{"id":"trucha_pure","n":"Trucha a la plancha con puré de papa y ensalada","slots":["almuerzo","cena"],"var":"caliente","t":30,"eq":["fogon"],"est":["fit"],"ing":[["trucha",180],["papa_amarilla",180],["leche",50],["mantequilla",8],["lechuga",40],["tomate",60],["pepino",50],["limon",10],["aceite",6],["especias",0]],"pasos":["Sancocha las papas peladas en agua con sal 20 min. Escúrrelas y aplástalas con la mantequilla y la leche caliente hasta que quede un puré liso. Sazona.","Seca la trucha con papel, sazona con sal, pimienta y unas gotas de limón.","Calienta el aceite en una sartén a fuego medio-alto. Pon la trucha con la piel hacia abajo 4 min, sin moverla, hasta que la piel esté crocante.","Voltea y cocina 2 min más.","Sirve con el puré y una ensalada de lechuga, tomate y pepino con el resto del limón."],"lote":false,"nota":""},{"id":"frijoles_negros_arroz","n":"Arroz con frijoles negros, plátano y huevo","slots":["almuerzo","cena"],"var":"caliente","t":40,"eq":["fogon"],"est":["latina","familiar"],"ing":[["frijol_negro",60],["arroz",60],["platano_verde",120],["huevo",55],["cebolla",40],["pimiento",30],["ajo",5],["aceite",10],["especias",0]],"pasos":["Remoja los frijoles la noche anterior y cocínalos 50 min (25 min en olla a presión).","Sofríe la cebolla, el pimiento y el ajo picados con comino en un tercio del aceite 5 min. Agrega los frijoles con un poco de su caldo y cocina 10 min. Sazona.","Cocina el arroz (1½ tazas de agua por taza, 18 min).","Corta el plátano en rodajas diagonales y dóralo en otro tercio del aceite 3 min por lado.","Fríe el huevo en el resto del aceite y sirve todo junto."],"lote":true,"nota":""},{"id":"garbanzos_pollo","n":"Guiso de garbanzos con espinaca y pollo","slots":["almuerzo","cena"],"var":"caliente","t":40,"eq":["fogon"],"est":["mediterranea"],"ing":[["garbanzo",60],["pechuga",100],["espinaca",80],["tomate",80],["cebolla",40],["ajo",5],["arroz",40],["aceite",8],["especias",0]],"pasos":["Remoja los garbanzos la noche anterior y cocínalos 60 min (25 min en olla a presión), o usa garbanzos cocidos.","Corta el pollo en cubos y dóralo en la mitad del aceite 5 min. Retira.","Sofríe cebolla y ajo picados con paprika y comino en el resto del aceite 4 min. Agrega el tomate picado y cocina 5 min.","Añade los garbanzos, el pollo y un vaso de agua. Cocina 10 min.","Agrega la espinaca y cocina 2 min hasta que se marchite. Sazona y sirve con arroz."],"lote":true,"nota":""},{"id":"pollo_brocoli","n":"Pollo salteado con brócoli y arroz","slots":["almuerzo","cena"],"var":"caliente","t":25,"eq":["fogon"],"est":["asiatica","fit","rapida"],"ing":[["pechuga",150],["brocoli",120],["zanahoria",40],["kion",5],["ajo",5],["soya",15],["miel",8],["aceite",8],["arroz",65],["especias",0]],"pasos":["Cocina el arroz (1½ tazas de agua por taza, 18 min a fuego bajo).","Corta el pollo en cubos y el brócoli en ramitos. Corta la zanahoria en rodajas finas.","Mezcla el sillao, la miel, el kion y el ajo rallados con 3 cucharadas de agua.","Saltea el pollo en el aceite a fuego alto 5 min. Agrega el brócoli y la zanahoria y saltea 3 min.","Vierte la salsa y cocina 1 min hasta que brille. Sirve con el arroz."],"lote":false,"nota":""},{"id":"estofado_carne","n":"Estofado de carne con papas","slots":["almuerzo","cena"],"var":"caliente","t":60,"eq":["fogon"],"est":["peruana","familiar"],"ing":[["bistec",140],["papa",180],["zanahoria",50],["arvejas",40],["cebolla",50],["tomate",80],["aji_panca",10],["ajo",5],["arroz",40],["aceite",8],["especias",0]],"pasos":["Corta la carne en cubos y sazona con sal, pimienta y comino. Dórala en el aceite caliente 5 min y retira.","Sofríe la cebolla, el ajo y el tomate picados con el ají panca y una hoja de laurel 8 min.","Regresa la carne, cubre con agua y cocina tapado a fuego bajo 30 min (15 min en olla a presión), hasta que esté suave.","Agrega las papas en cuartos y la zanahoria; cocina 15 min. Añade las arvejas los últimos 5 min.","Sirve con arroz."],"lote":true,"nota":""},{"id":"burrito_bowl","n":"Burrito bowl de pollo","slots":["almuerzo","cena"],"var":"caliente","t":30,"eq":["fogon"],"est":["mexicana","fit"],"ing":[["pechuga",130],["arroz",60],["frijol_negro",40],["choclo",50],["tomate",60],["palta",50],["lechuga",30],["limon",10],["aceite",5],["especias",0]],"pasos":["Cocina el arroz y, al final, mézclalo con la mitad del limón y culantro picado si tienes.","Cocina los frijoles remojados 50 min (o usa frijoles cocidos) con sal y comino.","Sazona el pollo con comino, paprika, ajo en polvo y sal. Dóralo en el aceite 5 min por lado, déjalo reposar 3 min y córtalo en tiras.","Sancocha el choclo 5 min.","Arma el bowl: arroz, frijoles, choclo, lechuga, tomate, pollo y palta. Termina con el resto del limón."],"lote":false,"nota":""},{"id":"pota_saltada","n":"Saltado de pota con arroz","slots":["almuerzo","cena"],"var":"caliente","t":25,"eq":["fogon"],"est":["peruana","rapida"],"ing":[["pota",200],["cebolla",70],["tomate",90],["aji_amarillo",8],["soya",10],["vinagre",5],["ajo",5],["arroz",60],["aceite",10],["culantro",5],["especias",0]],"pasos":["Cocina el arroz (1½ tazas de agua por taza, 18 min).","Corta la pota en tiras, sécala bien con papel y sazona con sal, pimienta y ajo.","Saltea la pota en el aceite muy caliente 2 min (no más: se pone dura). Retira.","Saltea la cebolla en gajos y el ají 1 min. Regresa la pota, agrega sillao y vinagre.","Añade el tomate en gajos y el culantro, mezcla 30 seg y sirve con el arroz."],"lote":false,"nota":""},{"id":"pollo_curry","n":"Pollo al curry con espinaca y arroz","slots":["almuerzo","cena"],"var":"caliente","t":35,"eq":["fogon"],"est":["asiatica"],"ing":[["pechuga",150],["cebolla",50],["tomate",80],["curry",4],["kion",4],["ajo",5],["yogurt",60],["espinaca",40],["aceite",8],["arroz",60],["especias",0]],"pasos":["Cocina el arroz (1½ tazas de agua por taza, 18 min).","Corta el pollo en cubos y sazona con sal.","Sofríe la cebolla picada en el aceite 5 min. Agrega ajo, kion y curry y remueve 1 min.","Añade el pollo y dóralo 4 min. Agrega el tomate picado y medio vaso de agua; cocina tapado 12 min.","Baja el fuego al mínimo, agrega la espinaca y luego el yogurt (sin hervir para que no se corte). Sirve con el arroz."],"lote":true,"nota":""},{"id":"tallarines_verdes","n":"Tallarines verdes con bistec","slots":["almuerzo","cena"],"var":"caliente","t":30,"eq":["fogon","licuadora"],"est":["peruana","italiana"],"ing":[["fideos",85],["espinaca",70],["albahaca",15],["queso_fresco",30],["leche_evap",50],["nueces",8],["ajo",5],["aceite",8],["bistec",130],["especias",0]],"pasos":["Blanquea la espinaca y la albahaca 30 seg en agua hirviendo y pásalas a agua fría (así quedan bien verdes).","Licúa las hojas con el queso fresco, la leche evaporada, las nueces, el ajo y la mitad del aceite hasta tener una crema lisa.","Cocina los fideos según el paquete y cuélalos.","Calienta la salsa en la olla 3 min a fuego bajo, agrega los fideos y mezcla. Sazona.","Sazona el bistec con sal y pimienta y cocínalo en el resto del aceite a fuego alto 2 a 3 min por lado. Sirve encima de los tallarines."],"lote":false,"nota":""},{"id":"pescado_chorrillana","n":"Pescado a la chorrillana con arroz","slots":["almuerzo","cena"],"var":"caliente","t":25,"eq":["fogon"],"est":["peruana"],"ing":[["bonito",180],["cebolla",80],["tomate",100],["aji_amarillo",10],["ajo",5],["vinagre",5],["arroz",60],["aceite",8],["especias",0]],"pasos":["Cocina el arroz (1½ tazas de agua por taza, 18 min).","Sazona el pescado con sal, pimienta y comino. Dóralo en la mitad del aceite 3 min por lado. Retira.","En el resto del aceite sofríe el ajo y el ají 1 min. Agrega la cebolla en juliana y cocina 3 min.","Añade el tomate en tiras, el vinagre y un chorrito de agua; cocina 3 min.","Vierte la salsa sobre el pescado y sirve con el arroz."],"lote":false,"nota":""},{"id":"camote_frijol_huevo","n":"Camote al horno con frijoles negros, huevo y palta","slots":["almuerzo","cena"],"var":"caliente","t":40,"eq":["horno|freidora"],"est":["latina","fit"],"ing":[["camote",200],["frijol_negro",50],["huevo",110],["palta",50],["cebolla",20],["tomate",50],["limon",5],["aceite",6],["especias",0]],"pasos":["Cocina los frijoles remojados 50 min con sal y comino (o usa frijoles cocidos).","Corta el camote en cubos, mézclalo con la mitad del aceite, sal y paprika. Hornea a 210 °C 25 min (freidora de aire: 200 °C 15 min).","Prepara un pico de gallo con el tomate y la cebolla picados, limón y sal.","Fríe o escalfa los huevos con el resto del aceite.","Sirve el camote con los frijoles, los huevos, la palta en láminas y el pico de gallo."],"lote":false,"nota":""},{"id":"sopa_quinua","n":"Sopa de quinua con pollo","slots":["almuerzo","cena"],"var":"caliente","t":40,"eq":["fogon"],"est":["peruana","familiar"],"ing":[["quinua",40],["pechuga",100],["papa",100],["zanahoria",40],["zapallo",50],["apio",20],["arvejas",30],["cebolla",30],["ajo",5],["aceite",4],["especias",0]],"pasos":["Lava la quinua frotándola bajo el chorro hasta que no haga espuma.","Sofríe la cebolla y el ajo picados en el aceite 3 min. Agrega 3 tazas de agua por porción y el pollo entero. Cocina 15 min.","Retira el pollo y deshiláchalo. Agrega la quinua, la papa y el zapallo en cubos, la zanahoria y el apio picados.","Cocina 15 min. Agrega las arvejas y el pollo deshilachado y cocina 5 min más.","Sazona con sal y pimienta. Sirve con hierbabuena o perejil picado."],"lote":true,"nota":""},{"id":"pescado_horno","n":"Pescado al horno con verduras y papas","slots":["almuerzo","cena"],"var":"caliente","t":40,"eq":["horno"],"est":["mediterranea","fit"],"ing":[["merluza",200],["papa",150],["zapallito",100],["pimiento",60],["cebolla",40],["tomate",80],["ajo",5],["aceite_oliva",10],["limon",10],["especias",0]],"pasos":["Precalienta el horno a 200 °C. Corta las papas en rodajas finas, mézclalas con la mitad del aceite y sal y hornéalas 15 min.","Corta el zapallito, el pimiento, la cebolla y el tomate en trozos.","Saca la fuente, agrega las verduras con el ajo picado, el resto del aceite, sal y orégano. Hornea 10 min.","Coloca el pescado sazonado con sal, pimienta y limón encima de las verduras y hornea 12 min más, hasta que se deshoje.","Sirve con perejil picado."],"lote":false,"nota":""},{"id":"pollo_plancha","n":"Pechuga a la plancha con camote y ensalada","slots":["almuerzo","cena"],"var":"caliente","t":25,"eq":["fogon"],"est":["fit","rapida"],"ing":[["pechuga",170],["camote",150],["lechuga",60],["tomate",70],["pepino",60],["palta",40],["limon",10],["aceite",6],["especias",0]],"pasos":["Sancocha el camote en rodajas 15 min, hasta que esté tierno.","Abre la pechuga en mariposa para que quede de grosor parejo. Sazona con sal, pimienta, ajo y un chorrito de limón.","Cocínala en una plancha o sartén caliente con el aceite 5 min por lado. Déjala reposar 3 min antes de cortar.","Arma la ensalada con lechuga, tomate, pepino y palta; aliña con el resto del limón y sal.","Sirve todo junto."],"lote":false,"nota":""},{"id":"tortilla_papa","n":"Tortilla de papa y espinaca","slots":["almuerzo","cena"],"var":"caliente","t":35,"eq":["fogon"],"est":["mediterranea","familiar"],"ing":[["huevo",165],["papa",180],["cebolla",50],["espinaca",60],["aceite",12],["especias",0]],"pasos":["Pela las papas y córtalas en láminas finas. Pica la cebolla.","Cocina las papas y la cebolla en el aceite a fuego bajo, tapadas, 15 min, hasta que estén tiernas (no doradas).","Agrega la espinaca picada 1 min. Escurre el exceso de aceite.","Bate los huevos con sal y mezcla con las papas. Vuelve a la sartén a fuego bajo 6 min.","Voltea con ayuda de un plato y cocina 3 min más. Deja reposar 5 min antes de cortar."],"lote":false,"nota":""},{"id":"aguadito","n":"Aguadito de pollo","slots":["almuerzo","cena"],"var":"caliente","t":45,"eq":["fogon","licuadora"],"est":["peruana","familiar"],"ing":[["pierna",150],["arroz",50],["culantro",25],["arvejas",40],["zanahoria",40],["choclo",50],["papa_amarilla",100],["pimiento",20],["cebolla",30],["ajo",5],["aji_amarillo",8],["aceite",6],["especias",0]],"pasos":["Licúa el culantro con un poco de agua.","Dora el pollo sazonado en el aceite. Agrega la cebolla, el ajo y el ají y sofríe 4 min.","Añade el culantro licuado, cocina 2 min y agrega 3 tazas de agua por porción. Cocina 20 min.","Agrega el arroz lavado, la papa en trozos, la zanahoria y el choclo. Cocina 15 min.","Añade las arvejas y el pimiento en tiras 5 min más. Sazona y sirve bien caliente con limón."],"lote":true,"nota":""},{"id":"quesadillas","n":"Quesadillas de pollo y champiñones","slots":["almuerzo","cena"],"var":"caliente","t":25,"eq":["fogon"],"est":["mexicana","rapida"],"ing":[["tortilla",90],["pechuga",100],["mozzarella",50],["champinones",60],["cebolla",30],["pimiento",30],["tomate",60],["culantro",5],["limon",5],["aceite",4],["especias",0]],"pasos":["Cocina la pechuga en agua con sal 18 min y deshiláchala (o usa pollo ya cocido).","Saltea la cebolla, el pimiento y los champiñones en el aceite 5 min. Agrega el pollo, comino, sal y pimienta.","Rellena media tortilla con la mezcla y el queso, dóblala.","Dórala en una sartén seca a fuego medio 2 min por lado, hasta que el queso se derrita.","Sirve con una salsa de tomate picado, culantro, limón y sal."],"lote":false,"nota":""},{"id":"hamburguesa","n":"Hamburguesa casera con papas al horno","slots":["almuerzo","cena"],"var":"caliente","t":35,"eq":["fogon","horno|freidora"],"est":["familiar"],"ing":[["carne_molida",150],["pan_frances",70],["huevo",15],["cebolla",30],["lechuga",30],["tomate",50],["mostaza",8],["papa",150],["aceite",6],["especias",0]],"pasos":["Corta las papas en bastones, mézclalas con la mitad del aceite y sal y hornéalas a 220 °C 25 min (freidora: 200 °C 18 min).","Mezcla la carne con el huevo, la mitad de la cebolla rallada, sal, pimienta y comino. Forma la hamburguesa de 1.5 cm de grosor.","Cocínala en el resto del aceite a fuego medio-alto 4 min por lado.","Tuesta el pan y arma con lechuga, tomate, cebolla en aros y mostaza.","Sirve con las papas."],"lote":false,"nota":""},{"id":"tofu_salteado","n":"Salteado de tofu y verduras con arroz","slots":["almuerzo","cena"],"var":"caliente","t":25,"eq":["fogon"],"est":["asiatica","fit"],"ing":[["tofu",180],["brocoli",100],["pimiento",60],["zanahoria",50],["kion",5],["ajo",5],["soya",15],["aceite",10],["arroz",55],["especias",0]],"pasos":["Cocina el arroz (1½ tazas de agua por taza, 18 min).","Escurre el tofu, envuélvelo en papel y pon algo de peso encima 10 min para que suelte agua. Córtalo en cubos.","Dora el tofu en la mitad del aceite a fuego medio-alto 6 min, volteando, hasta que esté dorado por todos lados. Retira.","Saltea el brócoli, el pimiento y la zanahoria con el ajo y el kion en el resto del aceite 4 min.","Regresa el tofu, agrega el sillao, mezcla 1 min y sirve con el arroz."],"lote":false,"nota":""},{"id":"crema_zapallo","n":"Crema de zapallo con pollo y pan","slots":["almuerzo","cena"],"var":"caliente","t":35,"eq":["fogon","licuadora"],"est":["familiar"],"ing":[["zapallo",300],["cebolla",40],["ajo",5],["leche",100],["pechuga",110],["aceite",5],["pan_integral",50],["queso_fresco",20],["especias",0]],"pasos":["Cocina la pechuga en 2 tazas de agua con sal 18 min. Guarda el caldo y deshilacha el pollo.","Sofríe la cebolla y el ajo picados en el aceite 4 min. Agrega el zapallo en cubos y el caldo. Cocina 15 min.","Licúa con la leche hasta que quede cremoso (cuidado: deja salir el vapor). Regresa a la olla, sazona con sal, pimienta y nuez moscada.","Sirve con el pollo deshilachado y el queso fresco en cubitos por encima.","Acompaña con el pan tostado."],"lote":true,"nota":""},{"id":"pizza_tortilla","n":"Pizza rápida en tortilla con pollo y champiñones","slots":["almuerzo","cena"],"var":"caliente","t":20,"eq":["horno|freidora"],"est":["italiana","rapida"],"ing":[["tortilla",80],["pasta_tomate",30],["mozzarella",50],["pechuga",80],["champinones",40],["pimiento",30],["especias",0]],"pasos":["Cocina la pechuga en agua con sal 18 min y deshiláchala (o usa pollo cocido).","Precalienta el horno a 220 °C (o la freidora a 190 °C).","Unta las tortillas con la pasta de tomate mezclada con orégano.","Cubre con el queso, el pollo, los champiñones en láminas y el pimiento.","Hornea 8 min (freidora: 6 min) hasta que el borde esté crocante y el queso derretido."],"lote":false,"nota":""},{"id":"huevos_rancheros","n":"Huevos rancheros con frijoles","slots":["almuerzo","cena"],"var":"caliente","t":25,"eq":["fogon"],"est":["mexicana","latina"],"ing":[["huevo",110],["tortilla",60],["frijol_negro",50],["tomate",120],["cebolla",30],["ajo",5],["palta",40],["queso_fresco",20],["aceite",6],["especias",0]],"pasos":["Cocina los frijoles remojados 50 min (o usa frijoles cocidos) y aplástalos con un poco de su caldo y sal.","Salsa: sofríe la cebolla y el ajo en la mitad del aceite 3 min, agrega el tomate picado, comino y sal, y cocina 8 min.","Calienta las tortillas en una sartén seca.","Fríe los huevos en el resto del aceite.","Arma: tortilla, frijoles, huevo, salsa, queso desmenuzado y palta."],"lote":false,"nota":""},{"id":"quinoa_garbanzo","n":"Quinua con garbanzos, huevo duro y palta","slots":["almuerzo","cena"],"var":"frio","t":20,"eq":["fogon"],"est":["mediterranea","fit"],"ing":[["quinua",60],["garbanzo",40],["huevo",110],["palta",60],["tomate",80],["pepino",60],["limon",15],["aceite_oliva",8],["especias",0]],"pasos":["Lava la quinua frotándola bajo el chorro. Cocínala en agua (2 por 1) 15 min, escúrrela y déjala enfriar extendida.","Cocina los garbanzos remojados 60 min (o usa garbanzos cocidos) y escúrrelos.","Cocina los huevos 10 min, pásalos a agua fría, pélalos y córtalos en cuartos.","Corta el tomate, el pepino y la palta en cubos.","Mezcla todo y aliña con el limón, el aceite de oliva, sal y pimienta. Se conserva 2 días en la refri (agrega la palta al servir)."],"lote":false,"nota":""},{"id":"causa_atun","n":"Causa de atún","slots":["almuerzo","cena"],"var":"frio","t":35,"eq":["fogon"],"est":["peruana"],"ing":[["papa_amarilla",200],["aji_amarillo",15],["limon",15],["aceite",8],["atun",100],["yogurt_griego",30],["cebolla",15],["palta",50],["huevo",55],["aceitunas",10],["especias",0]],"pasos":["Sancocha las papas con cáscara 20 a 25 min, pélalas en caliente y pásalas por un prensapapas.","Amasa el puré con el ají amarillo, el limón, el aceite y sal hasta que quede suave y amarillo.","Mezcla el atún con el yogurt griego, la cebolla picada fina, sal y pimienta.","En un molde arma: capa de papa, palta en láminas, atún, y otra capa de papa.","Enfría 20 min en la refri. Decora con huevo duro y aceituna."],"lote":false,"nota":""},{"id":"ensalada_cesar","n":"Ensalada César de pollo","slots":["almuerzo","cena"],"var":"frio","t":25,"eq":["fogon"],"est":["fit"],"ing":[["pechuga",140],["lechuga",120],["pan_frances",30],["parmesano",15],["yogurt_griego",40],["mostaza",5],["limon",10],["ajo",3],["aceite_oliva",8],["especias",0]],"pasos":["Sazona la pechuga y cocínala a la plancha 5 min por lado. Deja reposar y córtala en tiras.","Corta el pan en cubos y tuéstalo en una sartén seca 4 min, moviendo, hasta que esté crocante.","Aderezo: mezcla el yogurt, la mostaza, el limón, el ajo rallado, la mitad del parmesano, el aceite, sal y pimienta.","Lava y seca bien la lechuga y córtala en trozos.","Mezcla la lechuga con el aderezo, agrega el pollo, los crutones y el resto del parmesano."],"lote":false,"nota":""},{"id":"wrap_pollo","n":"Wrap de pollo, palta y verduras","slots":["almuerzo","cena"],"var":"frio","t":20,"eq":["fogon"],"est":["rapida","mexicana"],"ing":[["tortilla",70],["pechuga",120],["palta",50],["lechuga",30],["tomate",50],["zanahoria",30],["yogurt_griego",30],["mostaza",5],["especias",0]],"pasos":["Cocina la pechuga a la plancha 5 min por lado con sal y pimienta; córtala en tiras.","Ralla la zanahoria y corta el tomate en tiras.","Mezcla el yogurt con la mostaza y sal.","Unta las tortillas con la salsa, agrega lechuga, zanahoria, tomate, pollo y palta.","Enrolla apretando bien y corta por la mitad. Envuelto en papel aluminio aguanta hasta el almuerzo."],"lote":false,"nota":""},{"id":"ensalada_lentejas","n":"Ensalada de lentejas con queso fresco","slots":["almuerzo","cena"],"var":"frio","t":30,"eq":["fogon"],"est":["mediterranea"],"ing":[["lentejas",70],["tomate",80],["pepino",60],["cebolla",30],["pimiento",40],["queso_fresco",50],["limon",15],["aceite_oliva",10],["culantro",5],["especias",0]],"pasos":["Cocina las lentejas en agua con sal 20 min, solo hasta que estén tiernas pero enteras. Escúrrelas y enfríalas.","Pica el tomate, el pepino, la cebolla y el pimiento en cubos pequeños.","Corta el queso fresco en cubitos.","Mezcla todo con el culantro picado, el limón, el aceite de oliva, sal y pimienta.","Deja reposar 10 min en la refri antes de servir para que se integren los sabores."],"lote":true,"nota":""},{"id":"pasta_fria","n":"Ensalada de pasta con pollo y verduras","slots":["almuerzo","cena"],"var":"frio","t":25,"eq":["fogon"],"est":["italiana"],"ing":[["fideos_corto",75],["pechuga",110],["brocoli",60],["tomate",60],["choclo",40],["aceitunas",15],["aceite_oliva",8],["limon",10],["especias",0]],"pasos":["Cocina los fideos según el paquete; en los últimos 3 min agrega el brócoli en ramitos. Cuela y enfría con agua fría.","Cocina la pechuga a la plancha 5 min por lado y córtala en cubos.","Sancocha el choclo 5 min.","Mezcla con el tomate en cubos y las aceitunas en rodajas.","Aliña con el aceite de oliva, el limón, orégano, sal y pimienta."],"lote":true,"nota":""},{"id":"ceviche","n":"Ceviche de pescado con camote y choclo","slots":["almuerzo","cena"],"var":"frio","t":25,"eq":["fogon"],"est":["peruana"],"ing":[["bonito",180],["limon",60],["cebolla",60],["aji_amarillo",5],["culantro",5],["kion",3],["camote",150],["choclo",80],["lechuga",20],["especias",0]],"pasos":["Sancocha el camote 18 min y el choclo 5 min. Déjalos enfriar.","Corta el pescado (muy fresco) en cubos de 2 cm y ponlo en un bowl frío. Sazona con sal.","Corta la cebolla en pluma fina y lávala con agua fría.","Agrega al pescado el ají, el kion rallado y el jugo de limón recién exprimido. Mezcla y deja 2 a 3 min.","Añade la cebolla y el culantro picado, prueba la sal y sirve de inmediato con camote, choclo y lechuga."],"lote":false,"nota":""},{"id":"platano_mani","n":"Plátano con mantequilla de maní","slots":["snack"],"var":"dulce","t":2,"eq":[],"est":["rapida"],"ing":[["platano",120],["mani_crema",16]],"pasos":["Pela el plátano y córtalo en rodajas o a lo largo.","Unta o acompaña con la mantequilla de maní. Si quieres, espolvorea canela."],"lote":false,"nota":""},{"id":"manzana_mani","n":"Manzana con mantequilla de maní","slots":["snack"],"var":"dulce","t":3,"eq":[],"est":["rapida"],"ing":[["manzana",180],["mani_crema",16]],"pasos":["Lava la manzana, quítale el centro y córtala en gajos.","Sirve con la mantequilla de maní para untar."],"lote":false,"nota":""},{"id":"yogurt_arandanos","n":"Yogurt griego con arándanos y miel","slots":["snack"],"var":"dulce","t":2,"eq":[],"est":["rapida","fit"],"ing":[["yogurt_griego",170],["arandanos",60],["miel",8]],"pasos":["Sirve el yogurt en un vaso o bowl.","Agrega los arándanos lavados y un hilo de miel."],"lote":false,"nota":""},{"id":"muffins_avena","n":"Muffins de avena y plátano","slots":["snack"],"var":"dulce","t":30,"eq":["horno","licuadora"],"est":["familiar"],"ing":[["avena",40],["platano",60],["huevo",25],["leche",30],["miel",8],["pasas",10],["especias",0]],"pasos":["Precalienta el horno a 180 °C y engrasa un molde de muffins (o usa pirotines).","Licúa la avena, el plátano, el huevo, la leche, la miel, canela y una cucharadita de polvo de hornear por cada 6 muffins.","Agrega las pasas y reparte la mezcla en el molde hasta 3/4 de su altura.","Hornea 20 min, hasta que al pinchar con un palito salga limpio.","Déjalos enfriar 10 min. Se guardan 4 días en un táper. Cada porción son 2 muffins."],"lote":true,"nota":""},{"id":"batido_fresa","n":"Batido de fresa y yogurt","slots":["snack"],"var":"dulce","t":5,"eq":["licuadora"],"est":["rapida"],"ing":[["fresa",120],["yogurt",150],["avena",15],["miel",6]],"pasos":["Lava las fresas y quítales las hojas.","Licúa todo con 3 cubos de hielo 30 seg.","Sirve frío."],"lote":false,"nota":""},{"id":"pudin_chia","n":"Pudín de chía con mango","slots":["snack"],"var":"dulce","t":5,"eq":[],"est":["fit"],"ing":[["chia",20],["leche",180],["mango",100],["miel",6]],"pasos":["Mezcla la chía con la leche y la miel en un frasco. Remueve bien.","Espera 5 min y vuelve a remover para que no se formen grumos.","Refrigera al menos 3 horas (mejor toda la noche) hasta que espese.","Sirve con el mango picado encima."],"lote":false,"nota":""},{"id":"galletas_mani_platano","n":"Galletas de arroz con maní y plátano","slots":["snack"],"var":"dulce","t":3,"eq":[],"est":["rapida"],"ing":[["galleta_arroz",20],["mani_crema",12],["platano",60]],"pasos":["Unta las galletas de arroz con la mantequilla de maní.","Cubre con rodajas finas de plátano y una pizca de canela."],"lote":false,"nota":""},{"id":"huevos_duros","n":"Huevos duros con tomate","slots":["snack"],"var":"salado","t":12,"eq":["fogon"],"est":["rapida","fit"],"ing":[["huevo",110],["tomate",80],["especias",0]],"pasos":["Pon los huevos en agua hirviendo 10 min.","Pásalos a agua fría 2 min y pélalos.","Sirve con el tomate en rodajas, sal y pimienta. Puedes cocinar varios y guardarlos con cáscara en la refri hasta 5 días."],"lote":false,"nota":""},{"id":"galletas_palta","n":"Galletas de arroz con palta y tomate","slots":["snack"],"var":"salado","t":4,"eq":[],"est":["rapida"],"ing":[["galleta_arroz",25],["palta",50],["tomate",40],["limon",3],["especias",0]],"pasos":["Aplasta la palta con el limón y sal.","Úntala en las galletas y cubre con rodajas de tomate y pimienta."],"lote":false,"nota":""},{"id":"hummus","n":"Hummus casero con palitos de zanahoria y pepino","slots":["snack"],"var":"salado","t":15,"eq":["licuadora"],"est":["mediterranea"],"ing":[["garbanzo",30],["aceite_oliva",6],["limon",10],["ajo",2],["zanahoria",80],["pepino",80],["especias",0]],"pasos":["Usa garbanzos cocidos (remojados y cocidos 60 min, o de lata enjuagados).","Licúa los garbanzos con el limón, el ajo, el aceite de oliva, comino, sal y 3 a 4 cucharadas de agua fría hasta que quede muy cremoso.","Corta la zanahoria y el pepino en bastones.","Sirve el hummus con paprika encima y los palitos para mojar. Dura 4 días en la refri."],"lote":true,"nota":""},{"id":"mani_queso","n":"Maní tostado con queso fresco","slots":["snack"],"var":"salado","t":2,"eq":[],"est":["rapida","peruana"],"ing":[["mani",25],["queso_fresco",40]],"pasos":["Corta el queso fresco en cubos.","Sirve con el maní."],"lote":false,"nota":""},{"id":"sandwich_pavo","n":"Mini sándwich de pavo y queso","slots":["snack"],"var":"salado","t":5,"eq":[],"est":["rapida"],"ing":[["pan_integral",40],["jamon_pavo",40],["queso_fresco",25],["lechuga",10],["tomate",20]],"pasos":["Arma el sándwich con el jamón, el queso, la lechuga y el tomate.","Si quieres, tuéstalo en una sartén 1 min por lado."],"lote":false,"nota":""},{"id":"atun_galletas","n":"Galletas de arroz con atún y limón","slots":["snack"],"var":"salado","t":5,"eq":[],"est":["rapida","fit"],"ing":[["galleta_arroz",20],["atun",70],["cebolla",15],["tomate",30],["limon",5],["especias",0]],"pasos":["Mezcla el atún escurrido con la cebolla picada fina, el limón, sal y pimienta.","Sirve sobre las galletas con tomate picado."],"lote":false,"nota":""},{"id":"cottage_pepino","n":"Queso cottage con pepino y tomate","slots":["snack"],"var":"salado","t":4,"eq":[],"est":["rapida","fit"],"ing":[["cottage",150],["pepino",80],["tomate",60],["especias",0]],"pasos":["Corta el pepino y el tomate en cubos.","Mézclalos con el queso cottage, orégano, sal y pimienta."],"lote":false,"nota":""},{"id":"tostada_garbanzo","n":"Tostadas con palta, garbanzos y tomate","slots":["desayuno"],"var":"frio","t":10,"eq":[],"est":["rapida","mediterranea"],"ing":[["pan_integral",70],["palta",60],["garbanzo",30],["tomate",60],["limon",8],["aceite_oliva",5],["especias",0]],"pasos":["Usa garbanzos cocidos (remojados la noche anterior y cocidos 60 min, o de lata enjuagados).","Tuesta el pan.","Aplasta la palta con la mitad del limón, sal y pimienta.","Mezcla los garbanzos con el tomate en cubos, el resto del limón, el aceite de oliva, sal y paprika.","Unta la palta sobre el pan y cubre con la mezcla de garbanzos."],"lote":false,"nota":""},{"id":"avena_noche","n":"Avena remojada con leche de almendras, chía y fruta","slots":["desayuno"],"var":"frio","t":5,"eq":[],"est":["rapida","fit"],"ing":[["avena",60],["leche_almendra",220],["chia",12],["platano",80],["arandanos",50],["mani_crema",15]],"pasos":["La noche anterior mezcla en un frasco la avena, la chía y la leche de almendras con una pizca de canela.","Tapa y deja en la refri toda la noche (mínimo 4 horas).","En la mañana agrega el plátano en rodajas, los arándanos y la mantequilla de maní."],"lote":false,"nota":""},{"id":"chaufa_quinua_tofu","n":"Chaufa de quinua con tofu y verduras","slots":["almuerzo","cena"],"var":"caliente","t":30,"eq":["fogon"],"est":["asiatica","fit"],"ing":[["quinua",70],["tofu",160],["zanahoria",40],["pimiento",40],["cebolla",30],["kion",5],["ajo",5],["soya",15],["aceite",10],["especias",0]],"pasos":["Lava la quinua frotándola bajo el chorro y cocínala en agua (2 por 1) 15 min. Extiéndela para que se enfríe y quede suelta.","Escurre el tofu presionándolo con papel 10 min y córtalo en cubos. Dóralo en la mitad del aceite 6 min. Retira.","Saltea el kion, el ajo, la cebolla, la zanahoria y el pimiento picados en el resto del aceite 3 min a fuego alto.","Agrega la quinua y saltea 3 min. Añade el tofu y el sillao, mezcla 1 min y sirve."],"lote":false,"nota":""},{"id":"guiso_garbanzo_veg","n":"Guiso de garbanzos, zapallo y espinaca","slots":["almuerzo","cena"],"var":"caliente","t":40,"eq":["fogon"],"est":["mediterranea","familiar"],"ing":[["garbanzo",80],["zapallo",120],["espinaca",80],["tomate",100],["cebolla",50],["ajo",5],["arroz",50],["aceite",8],["especias",0]],"pasos":["Remoja los garbanzos la noche anterior y cocínalos 60 min (25 min en olla a presión), o usa garbanzos cocidos.","Sofríe la cebolla y el ajo picados con paprika y comino en el aceite 5 min.","Agrega el tomate picado y cocina 5 min. Añade el zapallo en cubos, los garbanzos y un vaso de agua; cocina 15 min.","Agrega la espinaca y cocina 2 min. Sazona con sal y pimienta.","Sirve con arroz (cocido con 1½ tazas de agua por taza, 18 min)."],"lote":true,"nota":""},{"id":"huevos_camote_palta","n":"Huevos revueltos con camote dorado y palta","slots":["desayuno"],"var":"caliente","t":20,"eq":["fogon"],"est":["latina","fit"],"ing":[["huevo",110],["camote",150],["palta",50],["cebolla",20],["tomate",50],["aceite",6],["especias",0]],"pasos":["Pela el camote, córtalo en cubos pequeños y cocínalo en la mitad del aceite a fuego medio, tapado, 10 min, moviendo de vez en cuando, hasta que esté tierno y dorado. Sazona con sal y paprika.","Retíralo y en la misma sartén sofríe la cebolla picada con el resto del aceite 2 min.","Agrega los huevos batidos con sal y pimienta y muévelos suavemente 2 min.","Sirve los huevos con el camote, la palta en láminas y el tomate."],"lote":false,"nota":""}],"S":[["pechuga","pierna","tofu","merluza"],["pierna","pechuga"],["bistec","pechuga","carne_molida","pierna"],["carne_molida","pechuga","soya_text"],["bonito","merluza","trucha","pechuga"],["merluza","bonito","trucha"],["trucha","bonito","merluza"],["pota","merluza","bonito"],["atun","pechuga","huevo"],["arroz","quinua"],["quinua","arroz"],["papa","camote","papa_amarilla"],["papa_amarilla","papa","camote"],["camote","papa","yuca"],["yuca","papa","camote"],["pan_frances","pan_integral"],["pan_integral","pan_frances"],["leche","leche_almendra","yogurt"],["leche_evap","leche","yogurt"],["yogurt","yogurt_griego"],["yogurt_griego","yogurt","cottage"],["queso_fresco","mozzarella","cottage"],["mozzarella","queso_fresco"],["huevo","clara","tofu"],["aceite","aceite_oliva"],["aceite_oliva","aceite"],["mantequilla","aceite_oliva"],["lentejas","frijol_negro","garbanzo","canario"],["frijol_negro","canario","lentejas"],["canario","frijol_negro","lentejas"],["garbanzo","lentejas","frijol_negro"],["espinaca","brocoli","zapallito"],["brocoli","vainitas","espinaca","zapallito"],["zapallito","brocoli","vainitas"],["platano","manzana","mango","fresa"],["fresa","arandanos","mango","platano"],["mango","papaya","fresa"],["papaya","mango","fresa"],["manzana","platano","fresa"],["mani_crema","mani"],["miel","azucar"],["fideos","fideos_corto"],["fideos_corto","fideos"],["chia","linaza"],["linaza","chia"],["nueces","mani"]]};
+/* Menú · motor: metas, porciones, plan semanal, presupuesto y lista de compras */
+(function (root) {
+  'use strict';
+  const DB = root.MENU_DB; // {I:{key:[n,kcal,p,c,g,precio,sec,cats,ug,un]}, R:[...], S:[[...]]}
+  const I = DB.I, R = DB.R, RID = {}; R.forEach(r => RID[r.id] = r);
+  const ING = k => { const a = I[k]; return { k, n: a[0], kcal: a[1], p: a[2], c: a[3], g: a[4], precio: a[5], sec: a[6], cats: (a[7] || '').split(' ').filter(Boolean), ug: a[8], un: a[9] }; };
+
+  const TIENDAS = [['plazavea', 'Plaza Vea', 1, '#E5372B'], ['tottus', 'Tottus', 1, '#2BA84A'], ['metro', 'Metro', 1.02, '#F5C400'], ['wong', 'Wong', 1.15, '#E3262E'], ['vivanda', 'Vivanda', 1.22, '#B9A27A'], ['mass', 'Mass', 0.92, '#2C3E9E'], ['mercado', 'Mercado', 0.85, '#E07A2E'], ['otro', 'Otro lugar', 1, '#8A8AA0']];
+  const EQUIPOS = [['fogon', 'Fogones'], ['horno', 'Horno'], ['micro', 'Microondas'], ['freidora', 'Freidora de aire'], ['olla_lenta', 'Olla lenta'], ['olla_presion', 'Olla a presión'], ['parrilla', 'Parrilla eléctrica'], ['licuadora', 'Licuadora']];
+  const ESTILOS = [['peruana', 'Peruana criolla'], ['latina', 'Latina'], ['mexicana', 'Mexicana'], ['italiana', 'Italiana'], ['asiatica', 'Asiática y chifa'], ['mediterranea', 'Mediterránea'], ['rapida', 'Rápida (20 min)'], ['familiar', 'Para toda la familia'], ['fit', 'Fit, alta en proteína']];
+  const SLOTS = [['desayuno', 'Desayuno', 0.25], ['snack_m', 'Snack de media mañana', 0.08], ['almuerzo', 'Almuerzo', 0.35], ['snack_t', 'Snack de la tarde', 0.08], ['cena', 'Cena', 0.27]];
+  const SLOT_N = { desayuno: 'Desayuno', snack_m: 'Snack', almuerzo: 'Almuerzo', snack_t: 'Snack', cena: 'Cena' };
+  const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+  const CARBO_PRINCIPAL = ['fideos', 'fideos_corto', 'tortilla'];
+
+  /* ---------- metas ---------- */
+  function metas(pf) {
+    const w = +pf.peso || 70, h = +pf.altura || 168, a = +pf.edad || 30;
+    const bmr = 10 * w + 6.25 * h - 5 * a + (pf.sexo === 'm' ? -161 : 5);
+    const act = { sedentario: 1.2, ligero: 1.375, moderado: 1.55, intenso: 1.725 }[pf.actividad || 'ligero'] || 1.375;
+    let kcal = bmr * act;
+    if (pf.objetivo === 'bajar') kcal *= 0.8; else if (pf.objetivo === 'ganar') kcal *= 1.1;
+    kcal = Math.max(pf.sexo === 'm' ? 1300 : 1500, Math.round(kcal / 10) * 10);
+    const prot = Math.round(w * (pf.objetivo === 'bajar' ? 2 : pf.objetivo === 'ganar' ? 1.8 : 1.6));
+    return { kcal, prot, tmb: Math.round(bmr), gasto: Math.round(bmr * act) };
+  }
+  function slotsActivos(P) {
+    const c = P.comidas || {};
+    return SLOTS.filter(s => c[s[0]]).map(s => s[0]);
+  }
+  function shares(P) {
+    const act = slotsActivos(P), tot = act.reduce((a, s) => a + SLOTS.find(x => x[0] === s)[2], 0) || 1, o = {};
+    act.forEach(s => o[s] = SLOTS.find(x => x[0] === s)[2] / tot);
+    return o;
+  }
+  const personas = P => Math.max(1, (+P.adultos || 1) + 0.6 * (+P.ninos || 0));
+  const tienda = P => (TIENDAS.find(t => t[0] === P.tienda) || TIENDAS[0]);
+
+  /* ---------- recetas: filtros ---------- */
+  /* cambios automáticos según la dieta: leche de vaca por leche de almendras, miel por azúcar */
+  function autoSubs(P) {
+    const o = {}, sinLacteo = (P.excl || {}).lacteo || P.dieta === 'vegano';
+    if (sinLacteo) { o.leche = 'leche_almendra'; o.leche_evap = 'leche_almendra'; o.mantequilla = 'aceite_oliva'; }
+    if (P.dieta === 'vegano') o.miel = 'azucar';
+    return o;
+  }
+  function cats(r, P) { const s = new Set(), a = P ? autoSubs(P) : {}; r.ing.forEach(([k]) => ING(a[k] || k).cats.forEach(c => s.add(c))); return s; }
+  function equiposOk(r, eq) { return (r.eq || []).every(req => req.split('|').some(e => eq[e])); }
+  function permitida(r, P, slot) {
+    const c = cats(r, P), ex = P.excl || {};
+    const d = P.dieta || 'ninguna';
+    if (d === 'vegetariano' || d === 'vegano') { if (c.has('res') || c.has('ave') || c.has('pescado') || c.has('marisco')) return false; }
+    if (d === 'vegano' && (c.has('huevo') || c.has('lacteo') || c.has('miel'))) return false;
+    if (d === 'pescetariano' && (c.has('res') || c.has('ave'))) return false;
+    if (ex.res && c.has('res')) return false;
+    if (ex.lacteo && c.has('lacteo')) return false;
+    if (ex.gluten && c.has('gluten')) return false;
+    if (ex.marisco && c.has('marisco')) return false;
+    if (ex.frutoseco && c.has('frutoseco')) return false;
+    if (ex.huevo && c.has('huevo')) return false;
+    if ((P.nunca || []).some(k => r.ing.some(([x]) => x === k))) return false;
+    const ax = autoSubs(P); if ((P.nunca || []).some(k => r.ing.some(([x]) => ax[x] === k))) return false;
+    if (!equiposOk(r, P.equipos || { fogon: true })) return false;
+    if (P.bajoCarbo && (slot === 'almuerzo' || slot === 'cena') && r.ing.some(([k]) => CARBO_PRINCIPAL.includes(k))) return false;
+    return true;
+  }
+  function paraSlot(r, slot, P) {
+    const c = P.comidas || {};
+    if (slot === 'desayuno') return r.slots.includes('desayuno');
+    if (slot === 'snack_m' || slot === 'snack_t') return r.slots.includes('snack') && r.var === (c[slot + '_tipo'] || 'dulce');
+    if (slot === 'almuerzo') { if (!r.slots.includes('almuerzo')) return false; const t = c.almuerzoTipo || 'caliente'; return t === 'ambos' || r.var === t; }
+    if (slot === 'cena') return r.slots.includes('cena');
+    return false;
+  }
+  const candidatos = (slot, P) => R.filter(r => paraSlot(r, slot, P) && permitida(r, P, slot));
+
+  /* ---------- porciones y nutrición ---------- */
+  /* ingredientes efectivos de una receta: aplica cambios de ingrediente y el plan bajo en carbohidratos */
+  function ingredientes(r, opts) {
+    opts = opts || {};
+    const subs = Object.assign({}, opts.auto || {}, opts.subs || {});
+    let out = r.ing.map(([k, g]) => [subs[k] || k, g, k]);
+    if (opts.bajoCarbo && (opts.slot === 'almuerzo' || opts.slot === 'cena')) out = out.filter(([k]) => !ING(k).cats.includes('carbo'));
+    return out;
+  }
+  function nutr(lista, f) {
+    let kcal = 0, p = 0, c = 0, g = 0, cost = 0;
+    lista.forEach(([k, gr]) => { const x = ING(k), q = gr * f; kcal += x.kcal * q / 100; p += x.p * q / 100; c += x.c * q / 100; g += x.g * q / 100; cost += x.precio * q / 1000; });
+    return { kcal: Math.round(kcal), p: Math.round(p), c: Math.round(c), g: Math.round(g), cost };
+  }
+  function factorPara(r, kcalMeta, opts) {
+    const base = nutr(ingredientes(r, opts), 1).kcal || 1;
+    return Math.round(Math.max(0.6, Math.min(1.8, kcalMeta / base)) * 20) / 20;
+  }
+  /* texto de cantidad legible */
+  function cantidad(k, g) {
+    const x = ING(k);
+    if (k === 'especias') return 'al gusto';
+    if (x.ug) {
+      const n = g / x.ug, r = Math.round(n * 2) / 2;
+      if (r >= 0.5) { const t = (r % 1 ? (r | 0 ? (r | 0) + '½' : '½') : String(r)); return t + ' ' + x.un + (r > 1 ? (x.un.endsWith('n') ? 'es' : 's') : '') + ' (' + Math.round(g) + ' g)'; }
+    }
+    const liq = ['leche', 'leche_evap', 'leche_almendra', 'aceite', 'aceite_oliva', 'soya', 'vinagre'].includes(k);
+    if (g < 10) { const cdta = liq ? g / 5 : g / 4; if (['aceite', 'aceite_oliva', 'soya', 'vinagre', 'miel', 'mostaza', 'curry', 'aji_amarillo', 'aji_panca', 'limon', 'mani_crema'].includes(k)) return (Math.round(cdta * 2) / 2 || 0.5) + ' cdta (' + Math.round(g) + (liq ? ' ml' : ' g') + ')'; }
+    const v = g >= 100 ? Math.round(g / 5) * 5 : Math.round(g);
+    if (v >= 1000) return (v / 1000).toLocaleString('es-PE', { maximumFractionDigits: 2 }) + (liq ? ' L' : ' kg');
+    return v + (liq ? ' ml' : ' g');
+  }
+
+  /* ---------- plan semanal ---------- */
+  function rng(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+  const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+
+  function costoComida(m, P) {
+    const r = RID[m.rid]; if (!r || m.skip) return 0;
+    return nutr(ingredientes(r, { subs: m.subs, bajoCarbo: P.bajoCarbo, auto: autoSubs(P), slot: m.slot }), m.f).cost * personas(P) * tienda(P)[2];
+  }
+  function costoPlan(plan, P) { let t = 0; plan.dias.forEach(d => d.comidas.forEach(m => t += costoComida(m, P))); return t; }
+
+  function crearPlan(P, inicio, seed) {
+    const M = P.metas || metas(P.perfil || {}), sh = shares(P), act = slotsActivos(P), rnd = rng(seed || Date.now());
+    const pers = personas(P), mult = tienda(P)[2];
+    const presu = +P.presupuesto || 280, nComidas = act.length * 7;
+    const metaCostoComida = presu / Math.max(1, nComidas) / pers / mult; // S/ por porción de una persona
+    const usos = {}, cands = {};
+    act.forEach(s => cands[s] = candidatos(s, P));
+    const gustos = P.gustos || {};
+    const dias = [];
+    const d0 = inicio ? new Date(inicio + 'T12:00:00') : new Date();
+    for (let i = 0; i < 7; i++) { const d = new Date(d0); d.setDate(d0.getDate() + i); dias.push({ fecha: ymd(d), comidas: act.map(s => ({ slot: s, rid: null })) }); }
+    const puntaje = (r, slot) => {
+      let s = rnd() * 1.2;
+      (r.est || []).forEach(e => { s += (gustos[e] || 0) * 0.9; });
+      const opts = { bajoCarbo: P.bajoCarbo, auto: autoSubs(P), slot }, n = nutr(ingredientes(r, opts), 1);
+      if (slot !== 'snack_m' && slot !== 'snack_t') s += Math.max(-0.8, Math.min(1.2, (n.p / Math.max(1, n.kcal) * 100 - 6) * (((P.perfil || {}).objetivo || 'mantener') === 'mantener' ? 0.15 : 0.3)));
+      const f = factorPara(r, M.kcal * sh[slot], opts), cpp = n.cost * f;
+      s -= Math.max(0, cpp / Math.max(0.5, metaCostoComida) - 1) * 1.4;
+      s -= (usos[r.id] || 0) * 2.5;
+      return s;
+    };
+    const elegir = (slot, excluir) => {
+      const c = cands[slot].filter(r => !(excluir || []).includes(r.id) && (usos[r.id] || 0) < 2);
+      const pool = c.length ? c : cands[slot];
+      if (!pool.length) return null;
+      return pool.map(r => [r, puntaje(r, slot)]).sort((a, b) => b[1] - a[1])[0][0];
+    };
+    for (let i = 0; i < 7; i++) {
+      dias[i].comidas.forEach(m => {
+        if (m.rid) return;
+        const ayer = i > 0 ? dias[i - 1].comidas.map(x => x.rid) : [];
+        const r = elegir(m.slot, ayer.concat(dias[i].comidas.map(x => x.rid)));
+        if (!r) { m.vacio = true; return; }
+        const opts = { bajoCarbo: P.bajoCarbo, auto: autoSubs(P), slot: m.slot };
+        m.rid = r.id; m.f = factorPara(r, M.kcal * sh[m.slot], opts); usos[r.id] = (usos[r.id] || 0) + 1;
+        // cocinar una vez, comer dos: sobras al día siguiente
+        if (r.lote && i < 6) {
+          let dest = null;
+          if (m.slot === 'almuerzo' && act.includes('cena')) dest = 'cena';
+          else if (m.slot === 'cena' && act.includes('almuerzo') && paraSlot(r, 'almuerzo', P)) dest = 'almuerzo';
+          else if ((m.slot === 'snack_m' || m.slot === 'snack_t')) dest = m.slot;
+          const t = dest && dias[i + 1].comidas.find(x => x.slot === dest);
+          if (t && !t.rid) { t.rid = r.id; t.f = m.f; t.sobra = true; m.lote = true; usos[r.id]++; }
+        }
+      });
+    }
+    const plan = { inicio: dias[0].fecha, dias, seed: seed || 0 };
+    ajustarPresupuesto(plan, P, rnd);
+    plan.costo = costoPlan(plan, P);
+    return plan;
+  }
+
+  /* si el plan cuesta más que el presupuesto, cambia los platos más caros por otros más baratos */
+  function ajustarPresupuesto(plan, P, rnd) {
+    const presu = +P.presupuesto || 280, M = P.metas || metas(P.perfil || {}), sh = shares(P);
+    for (let it = 0; it < 120 && costoPlan(plan, P) > presu; it++) {
+      const todas = []; plan.dias.forEach((d, i) => d.comidas.forEach(m => { if (m.rid && !m.sobra) todas.push([costoComida(m, P), m, i]); }));
+      todas.sort((a, b) => b[0] - a[0]);
+      let cambio = false;
+      for (const [c, m, i] of todas.slice(0, 6)) {
+        const usados = new Set(); plan.dias.forEach(d => d.comidas.forEach(x => x.rid && usados.add(x.rid)));
+        const opts = { bajoCarbo: P.bajoCarbo, auto: autoSubs(P), slot: m.slot };
+        const alt = candidatos(m.slot, P).filter(r => r.id !== m.rid && !usados.has(r.id))
+          .map(r => { const f = factorPara(r, M.kcal * sh[m.slot], opts); return [r, f, nutr(ingredientes(r, opts), f).cost * personas(P) * tienda(P)[2]]; })
+          .filter(x => x[2] < c * 0.85).sort((a, b) => a[2] - b[2]);
+        if (alt.length) {
+          const [r, f] = alt[Math.floor(rnd() * Math.min(3, alt.length))];
+          const viejo = m.rid;
+          m.rid = r.id; m.f = f; m.subs = {};
+          // las sobras del plato reemplazado también cambian
+          plan.dias.forEach(d => d.comidas.forEach(x => { if (x.sobra && x.rid === viejo) { x.rid = r.id; x.f = f; x.subs = {}; if (!r.lote) { x.sobra = false; } } }));
+          m.lote = !!r.lote && plan.dias.some(d => d.comidas.some(x => x.sobra && x.rid === r.id));
+          cambio = true; break;
+        }
+      }
+      if (!cambio) break;
+    }
+  }
+
+  /* alternativas para "Cambiar este plato" */
+  function alternativas(plan, P, di, mi, n) {
+    const m = plan.dias[di].comidas[mi], M = P.metas || metas(P.perfil || {}), sh = shares(P);
+    const usados = new Set(); plan.dias.forEach(d => d.comidas.forEach(x => x.rid && usados.add(x.rid)));
+    const gustos = P.gustos || {};
+    return candidatos(m.slot, P).filter(r => r.id !== m.rid).map(r => {
+      const opts = { bajoCarbo: P.bajoCarbo, auto: autoSubs(P), slot: m.slot }, f = factorPara(r, M.kcal * sh[m.slot], opts), nn = nutr(ingredientes(r, opts), f);
+      let s = (r.est || []).reduce((a, e) => a + (gustos[e] || 0), 0) - (usados.has(r.id) ? 1.5 : 0) + nn.p / 40 - nn.cost / 10;
+      return { r, f, n: nn, s };
+    }).sort((a, b) => b.s - a.s).slice(0, n || 6);
+  }
+
+  /* lista de compras de la semana */
+  function compras(plan, P) {
+    const tot = {}, pers = personas(P), mult = tienda(P)[2];
+    plan.dias.forEach(d => d.comidas.forEach(m => {
+      if (!m.rid || m.skip) return;
+      ingredientes(RID[m.rid], { subs: m.subs, bajoCarbo: P.bajoCarbo, auto: autoSubs(P), slot: m.slot }).forEach(([k, g]) => { if (k === 'especias') return; tot[k] = (tot[k] || 0) + g * m.f * pers; });
+    }));
+    const secs = {};
+    Object.entries(tot).forEach(([k, g]) => {
+      const x = ING(k); let q;
+      if (x.ug) { const n = Math.ceil(g / x.ug - 0.15); q = Math.max(1, n) + ' ' + x.un + (n > 1 ? (x.un.endsWith('n') ? 'es' : 's') : ''); }
+      else if (k === 'limon') q = Math.max(1, Math.ceil(g / 15)) + ' limones';
+      else { const liq = ['leche', 'leche_evap', 'leche_almendra', 'aceite', 'aceite_oliva', 'soya', 'vinagre'].includes(k); const v = g < 50 ? Math.ceil(g / 5) * 5 : Math.ceil(g / 50) * 50; q = v >= 1000 ? (v / 1000).toLocaleString('es-PE', { maximumFractionDigits: 2 }) + (liq ? ' L' : ' kg') : v + (liq ? ' ml' : ' g'); }
+      (secs[x.sec] = secs[x.sec] || []).push({ k, n: x.n, q, g: Math.round(g), precio: x.precio * g / 1000 * mult });
+    });
+    Object.values(secs).forEach(a => a.sort((p, q) => p.n.localeCompare(q.n)));
+    return secs;
+  }
+
+  root.MenuEngine = { I, R, RID, ING, TIENDAS, EQUIPOS, ESTILOS, SLOTS, SLOT_N, DIAS, metas, shares, slotsActivos, personas, tienda, permitida, paraSlot, candidatos, ingredientes, nutr, factorPara, cantidad, crearPlan, costoPlan, costoComida, alternativas, compras, cats, autoSubs, sustitutos: DB.S };
+})(typeof window !== 'undefined' ? window : globalThis);
+/* Menú · ilustraciones de los platos (SVG generado a partir de los ingredientes) */
+(function (root) {
+  'use strict';
+  const COL = {
+    arroz: ['#F4F0E6', 'grano'], quinua: ['#E7D7B4', 'grano'], avena: ['#E2CFA4', 'grano'], fideos: ['#F1D58F', 'fideo'], fideos_corto: ['#F1D58F', 'fideo'],
+    pechuga: ['#E0A266', 'trozo'], pierna: ['#C9783E', 'trozo'], carne_molida: ['#8A4B2E', 'migas'], bistec: ['#7E3F26', 'tira'], jamon_pavo: ['#E8A3A0', 'trozo'],
+    bonito: ['#EADFCF', 'trozo'], merluza: ['#F3ECE2', 'trozo'], trucha: ['#F0A27C', 'trozo'], pota: ['#F4E7DA', 'tira'], atun: ['#C9A98A', 'migas'],
+    huevo: ['#FFD54A', 'huevo'], clara: ['#FBFAF3', 'trozo'], leche: ['#FBF8EE', 'liquido'], leche_evap: ['#F7EFD9', 'liquido'], leche_almendra: ['#F1E6D3', 'liquido'],
+    yogurt: ['#FAF8F2', 'crema'], yogurt_griego: ['#FAF8F2', 'crema'], queso_fresco: ['#F6EBC8', 'trozo'], mozzarella: ['#F7EFCF', 'crema'], cottage: ['#F7F3E8', 'grano'], parmesano: ['#F3E2A6', 'migas'],
+    tofu: ['#F2ECD9', 'trozo'], lentejas: ['#9A6B3B', 'grano'], canario: ['#E3C27A', 'grano'], frijol_negro: ['#2E2226', 'grano'], garbanzo: ['#E2BE7E', 'grano'], soya_text: ['#B98B5A', 'migas'],
+    pan_integral: ['#B57A43', 'pan'], pan_frances: ['#D9A15C', 'pan'], tortilla: ['#E9C98C', 'pan'],
+    papa: ['#F3D27A', 'trozo'], papa_amarilla: ['#F6C944', 'trozo'], camote: ['#EE8A3A', 'trozo'], yuca: ['#F2E7C9', 'trozo'], choclo: ['#F4D24B', 'grano'], arvejas: ['#7CC143', 'grano'],
+    cebolla: ['#B44E8C', 'tira'], tomate: ['#E2473B', 'trozo'], zanahoria: ['#F08A24', 'trozo'], brocoli: ['#3D8B3A', 'hoja'], espinaca: ['#2F7A3A', 'hoja'], lechuga: ['#86C15A', 'hoja'],
+    pepino: ['#9ACD6A', 'trozo'], pimiento: ['#D63C2F', 'tira'], zapallo: ['#F29E38', 'crema'], zapallito: ['#7FB24A', 'trozo'], champinones: ['#C9B49A', 'trozo'], vainitas: ['#5FA342', 'tira'],
+    palta: ['#8DBE4F', 'trozo'], culantro: ['#3E9B43', 'hoja'], albahaca: ['#3E9B43', 'hoja'], perejil: ['#3E9B43', 'hoja'],
+    platano: ['#F6DA74', 'trozo'], platano_verde: ['#E9B44C', 'trozo'], manzana: ['#E35151', 'trozo'], fresa: ['#E5484D', 'trozo'], papaya: ['#F59A4A', 'trozo'], mango: ['#F8B133', 'trozo'], arandanos: ['#4A4FA8', 'grano'],
+    mani_crema: ['#B07A3E', 'crema'], mani: ['#C08A4A', 'grano'], nueces: ['#9C6B3C', 'grano'], chia: ['#3B3B3B', 'grano'], linaza: ['#8A5A2B', 'grano'], pasas: ['#5B2E3A', 'grano'],
+    galleta_arroz: ['#EEDDB6', 'pan'], aceitunas: ['#3B2433', 'grano'], tomate_lata: ['#C0392B', 'crema'], pasta_tomate: ['#B83227', 'crema'], cacao: ['#5B3A29', 'crema']
+  };
+  const SKIP = new Set(['especias', 'aceite', 'aceite_oliva', 'limon', 'ajo', 'kion', 'soya', 'vinagre', 'curry', 'aji_amarillo', 'aji_panca', 'mostaza', 'miel', 'azucar', 'harina', 'mantequilla']);
+  function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function rnd(seed) { let s = seed || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+  function shade(hex, f) { const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255; const t = f < 0 ? 0 : 255, p = Math.abs(f); r = Math.round((t - r) * p + r); g = Math.round((t - g) * p + g); b = Math.round((t - b) * p + b); return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1); }
+  const FONDOS = { desayuno: ['#3B2A1E', '#6B4A2F'], almuerzo: ['#1F3A3A', '#2F5A4F'], cena: ['#2A2140', '#45305E'], snack: ['#40221F', '#6A3A2E'] };
+
+  function comps(r) {
+    const items = r.ing.filter(([k]) => !SKIP.has(k) && COL[k]).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const tot = items.reduce((a, x) => a + Math.sqrt(x[1]), 0) || 1;
+    return items.map(([k, g]) => ({ k, w: Math.sqrt(g) / tot, c: COL[k][0], t: COL[k][1] }));
+  }
+  function textura(t, c, cx, cy, R, a0, a1, rn, out) {
+    const n = { grano: 26, migas: 18, trozo: 6, tira: 7, hoja: 9, huevo: 3, fideo: 9, pan: 2, crema: 4 }[t] || 6;
+    for (let i = 0; i < n; i++) {
+      const a = a0 + (a1 - a0) * (0.12 + 0.76 * rn()), d = R * (0.25 + 0.62 * Math.sqrt(rn()));
+      const x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d, s = R / 100;
+      if (t === 'grano') out.push(`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(3.2 * s).toFixed(1)}" ry="${(2 * s).toFixed(1)}" transform="rotate(${(rn() * 180) | 0} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${shade(c, rn() < .5 ? -.18 : .25)}"/>`);
+      else if (t === 'migas') out.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(3.5 * s + rn() * 3 * s).toFixed(1)}" fill="${shade(c, -.2 + rn() * .35)}"/>`);
+      else if (t === 'trozo') { const w = (14 + rn() * 12) * s, h = (10 + rn() * 9) * s; out.push(`<rect x="${(x - w / 2).toFixed(1)}" y="${(y - h / 2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${(h / 2.6).toFixed(1)}" transform="rotate(${(rn() * 90 - 45) | 0} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${shade(c, rn() * .16 - .08)}" stroke="${shade(c, -.28)}" stroke-width="${(1.2 * s).toFixed(1)}"/>`); }
+      else if (t === 'tira') { const l = (20 + rn() * 12) * s; out.push(`<rect x="${(x - l / 2).toFixed(1)}" y="${(y - 3.5 * s).toFixed(1)}" width="${l.toFixed(1)}" height="${(7 * s).toFixed(1)}" rx="${(3.5 * s).toFixed(1)}" transform="rotate(${(rn() * 180) | 0} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${shade(c, rn() * .2 - .1)}"/>`); }
+      else if (t === 'hoja') out.push(`<path d="M${x.toFixed(1)} ${y.toFixed(1)} q ${(8 * s).toFixed(1)} ${(-10 * s).toFixed(1)} ${(16 * s).toFixed(1)} 0 q ${(-8 * s).toFixed(1)} ${(10 * s).toFixed(1)} ${(-16 * s).toFixed(1)} 0z" transform="rotate(${(rn() * 360) | 0} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${shade(c, rn() * .3 - .1)}"/>`);
+      else if (t === 'huevo') { const rr = 16 * s; out.push(`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(rr * 1.5).toFixed(1)}" ry="${(rr * 1.25).toFixed(1)}" fill="#FCFBF5"/><circle cx="${(x + 2 * s).toFixed(1)}" cy="${y.toFixed(1)}" r="${(rr * .62).toFixed(1)}" fill="${c}"/><circle cx="${(x - 1 * s).toFixed(1)}" cy="${(y - 3 * s).toFixed(1)}" r="${(rr * .18).toFixed(1)}" fill="#fff" opacity=".7"/>`); }
+      else if (t === 'fideo') { const l = 30 * s; out.push(`<path d="M${(x - l / 2).toFixed(1)} ${y.toFixed(1)} c ${(l / 4).toFixed(1)} ${(-12 * s).toFixed(1)} ${(l / 2).toFixed(1)} ${(12 * s).toFixed(1)} ${l.toFixed(1)} 0" stroke="${shade(c, rn() * .2 - .1)}" stroke-width="${(3.4 * s).toFixed(1)}" fill="none" stroke-linecap="round"/>`); }
+      else if (t === 'pan') { const w = 34 * s, h = 26 * s; out.push(`<rect x="${(x - w / 2).toFixed(1)}" y="${(y - h / 2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${(8 * s).toFixed(1)}" transform="rotate(${(rn() * 50 - 25) | 0} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${shade(c, .12)}" stroke="${shade(c, -.25)}" stroke-width="${(4 * s).toFixed(1)}"/>`); }
+      else if (t === 'crema') out.push(`<path d="M${x.toFixed(1)} ${y.toFixed(1)} q ${(10 * s).toFixed(1)} ${(-6 * s).toFixed(1)} ${(20 * s).toFixed(1)} 0" stroke="${shade(c, .3)}" stroke-width="${(2.4 * s).toFixed(1)}" fill="none" stroke-linecap="round" opacity=".8"/>`);
+    }
+  }
+  function forma(r) {
+    if (/^batido|smoothie/.test(r.id)) return 'vaso';
+    if (/sopa|aguadito|crema_|pudin|avena|quinua_manzana|yogurt|papaya_yogurt|bowl_yogurt/.test(r.id)) return 'bowl';
+    return 'plato';
+  }
+  /* devuelve un <svg> del plato; w/h de la caja (se recorta con slice) */
+  function plato(r, w, h, opt) {
+    opt = opt || {};
+    w = w || 240; h = h || 240;
+    const rn = rnd(hash(r.id)), tipo = r.slots.includes('desayuno') ? 'desayuno' : r.slots.includes('snack') ? 'snack' : (r.var === 'frio' ? 'almuerzo' : 'cena');
+    const [b1, b2] = FONDOS[tipo], id = 'g' + (hash(r.id + w) % 100000);
+    const cx = w / 2, cy = h / 2 + (opt.hero ? 10 : 0), R = Math.min(w, h) * (opt.hero ? 0.40 : 0.43);
+    const cs = comps(r), out = [];
+    out.push(`<defs><radialGradient id="${id}b" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="${b2}"/><stop offset="1" stop-color="${b1}"/></radialGradient><radialGradient id="${id}p" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E4E1DA"/></radialGradient><clipPath id="${id}c"><circle cx="${cx}" cy="${cy}" r="${(R * 0.8).toFixed(1)}"/></clipPath></defs>`);
+    out.push(`<rect width="${w}" height="${h}" fill="url(#${id}b)"/>`);
+    // mantel con líneas suaves
+    for (let i = 0; i < 6; i++) out.push(`<line x1="0" y1="${(h / 6 * i + rn() * 10).toFixed(1)}" x2="${w}" y2="${(h / 6 * i + 20 + rn() * 10).toFixed(1)}" stroke="#fff" stroke-opacity=".035" stroke-width="${(8 + rn() * 10).toFixed(1)}"/>`);
+    const f = forma(r);
+    if (f === 'vaso') {
+      const gw = R * 0.95, gh = R * 1.6, x0 = cx - gw / 2, y0 = cy - gh / 2, c = (cs[0] || { c: '#EEE' }).c, c2 = (cs[1] || cs[0] || { c: '#EEE' }).c;
+      out.push(`<ellipse cx="${cx}" cy="${(y0 + gh + 6).toFixed(1)}" rx="${(gw * .62).toFixed(1)}" ry="${(gw * .12).toFixed(1)}" fill="#000" opacity=".3"/>`);
+      out.push(`<path d="M${x0} ${y0} L${(x0 + gw * .1).toFixed(1)} ${(y0 + gh).toFixed(1)} L${(x0 + gw * .9).toFixed(1)} ${(y0 + gh).toFixed(1)} L${(x0 + gw).toFixed(1)} ${y0}Z" fill="#fff" opacity=".18"/>`);
+      out.push(`<path d="M${(x0 + gw * .03).toFixed(1)} ${(y0 + gh * .14).toFixed(1)} L${(x0 + gw * .11).toFixed(1)} ${(y0 + gh - 3).toFixed(1)} L${(x0 + gw * .89).toFixed(1)} ${(y0 + gh - 3).toFixed(1)} L${(x0 + gw * .97).toFixed(1)} ${(y0 + gh * .14).toFixed(1)}Z" fill="${shade(c, .1)}"/>`);
+      out.push(`<ellipse cx="${cx}" cy="${(y0 + gh * .14).toFixed(1)}" rx="${(gw * .47).toFixed(1)}" ry="${(gw * .09).toFixed(1)}" fill="${shade(c2, .2)}"/>`);
+      out.push(`<rect x="${(cx + gw * .15).toFixed(1)}" y="${(y0 - gh * .25).toFixed(1)}" width="${(gw * .07).toFixed(1)}" height="${(gh * .6).toFixed(1)}" rx="3" fill="#A78BFA" transform="rotate(12 ${cx} ${cy})"/>`);
+      return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${r.n}">${out.join('')}</svg>`;
+    }
+    out.push(`<ellipse cx="${cx + 4}" cy="${cy + R * .1}" rx="${R * 1.02}" ry="${R}" fill="#000" opacity=".35"/>`);
+    out.push(`<circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#${id}p)"/>`);
+    out.push(`<circle cx="${cx}" cy="${cy}" r="${(R * .84).toFixed(1)}" fill="${f === 'bowl' ? '#D9D4CA' : '#F3F1EC'}"/>`);
+    if (f === 'bowl') {
+      const c = (cs[0] || { c: '#E9D7B0' }).c;
+      out.push(`<circle cx="${cx}" cy="${cy}" r="${(R * .78).toFixed(1)}" fill="${shade(c, .05)}"/>`);
+      out.push(`<g clip-path="url(#${id}c)">`);
+      cs.slice(1).forEach((p, i) => { const a0 = rn() * 6.28; textura(p.t, p.c, cx, cy, R * .78, a0, a0 + 2.4, rn, out); });
+      textura(cs[0] ? cs[0].t : 'crema', c, cx, cy, R * .78, 0, 6.28, rn, out);
+      out.push('</g>');
+    } else {
+      // porciones orgánicas acomodadas sobre el plato
+      const n = cs.length, Rr = R * 0.8, pos = [];
+      const a0 = rn() * 6.28;
+      cs.forEach((p, i) => {
+        const sz = Rr * (0.30 + 0.55 * Math.sqrt(p.w)) * (n === 1 ? 1.5 : 1);
+        let x = cx, y = cy;
+        if (n > 1) { const ang = a0 + i * (6.283 / n) + (rn() - .5) * .4, d = Rr * (i === 0 ? 0.22 : 0.5); x = cx + Math.cos(ang) * d; y = cy + Math.sin(ang) * d; }
+        pos.push([p, x, y, sz]);
+      });
+      // primero los acompañamientos, al final el principal (queda encima)
+      pos.slice().reverse().forEach(([p, x, y, sz], j) => {
+        const cid = id + 'k' + j, pts = [], m = 9;
+        for (let q = 0; q < m; q++) { const ang = q / m * 6.283, rr = sz * (0.82 + rn() * 0.3); pts.push([x + Math.cos(ang) * rr, y + Math.sin(ang) * rr * 0.92]); }
+        let d = `M${((pts[0][0] + pts[m - 1][0]) / 2).toFixed(1)} ${((pts[0][1] + pts[m - 1][1]) / 2).toFixed(1)}`;
+        for (let q = 0; q < m; q++) { const a = pts[q], b = pts[(q + 1) % m]; d += ` Q${a[0].toFixed(1)} ${a[1].toFixed(1)} ${((a[0] + b[0]) / 2).toFixed(1)} ${((a[1] + b[1]) / 2).toFixed(1)}`; }
+        d += 'Z';
+        const base = p.t === 'huevo' ? '#FBF8EF' : p.t === 'hoja' ? shade(p.c, .08) : shade(p.c, -.04);
+        out.push(`<clipPath id="${cid}"><path d="${d}"/></clipPath><path d="${d}" fill="#000" opacity=".18" transform="translate(2 4)"/><path d="${d}" fill="${base}"/>`);
+        out.push(`<g clip-path="url(#${cid})">`);
+        textura(p.t, p.c, x, y, sz * 1.05, 0, 6.28, rn, out);
+        if (p.t !== 'grano' && p.t !== 'migas') textura(p.t, p.c, x, y, sz * 0.8, 0, 6.28, rn, out);
+        out.push(`<ellipse cx="${(x - sz * .3).toFixed(1)}" cy="${(y - sz * .35).toFixed(1)}" rx="${(sz * .45).toFixed(1)}" ry="${(sz * .22).toFixed(1)}" fill="#fff" opacity=".12"/></g>`);
+      });
+      out.push(`<g>`);
+      out.push('</g>');
+    }
+    // hojitas de culantro o perejil encima
+    if (r.ing.some(([k]) => ['culantro', 'perejil', 'albahaca'].includes(k))) for (let i = 0; i < 5; i++) { const aa = rn() * 6.28, d = R * .5 * rn(); textura('hoja', '#3E9B43', cx + Math.cos(aa) * d, cy + Math.sin(aa) * d, R * .15, 0, 6.28, rn, out); }
+    out.push(`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"/>`);
+    return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${r.n}">${out.join('')}</svg>`;
+  }
+  root.MenuArt = { plato };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+{
+const E = window.MenuEngine, A = window.MenuArt;
+const fdb = DBX('menu', ['fotos']);
+const K = { p: 'menu_p', plan: 'menu_plan', log: 'menu_log', fav: 'menu_fav', shop: 'menu_shop', cfg: 'menu_cfg' };
+let P = LS.get(K.p, null), PLAN = LS.get(K.plan, null), LOG = LS.get(K.log, {}), FAV = LS.get(K.fav, []), CFG = Object.assign({ fotos: true }, LS.get(K.cfg, {}));
+const saveP = () => LS.set(K.p, P), savePlan = () => LS.set(K.plan, PLAN), saveLog = () => LS.set(K.log, LOG), saveFav = () => LS.set(K.fav, FAV), saveCfg = () => LS.set(K.cfg, CFG);
+const nf = n => Math.round(n).toLocaleString('es-PE');
+const DIA3 = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+
+function nuevoP() {
+  return { tienda: '', adultos: 1, ninos: 0, presupuesto: 0, comidas: { desayuno: true, almuerzo: true, almuerzoTipo: 'caliente', cena: true, snack_m: false, snack_m_tipo: 'salado', snack_t: true, snack_t_tipo: 'dulce' },
+    dieta: 'ninguna', bajoCarbo: false, excl: {}, nunca: [], gustos: {}, equipos: { fogon: true },
+    perfil: { objetivo: '', sexo: 'h', edad: 30, peso: 76, altura: 168, actividad: 'moderado' } };
+}
+
+/* ============ fotos de los platos ============ */
+const claveGemini = () => (CFG.key || '').trim() || ((LS.get('gastos_cfg', {}) || {}).key || '').trim() || ((LS.get('armario_gemini_v1', {}) || {}).key || '').trim();
+const fotoURL = {}; let COLA_F = [], generando = false;
+function im(r, w, h, extra) { return `<div class="ph" data-ph="${r.id}" style="width:100%;height:100%">${fotoURL[r.id] ? `<img src="${fotoURL[r.id]}" alt="${esc(r.n)}" style="width:100%;height:100%;object-fit:cover;display:block">` : A.plato(r, w, h, extra)}</div>`; }
+async function hidratar() {
+  const els = [...document.querySelectorAll('[data-ph]')];
+  const ids = [...new Set(els.map(e => e.dataset.ph))];
+  for (const id of ids) {
+    if (!fotoURL[id]) { const f = await fdb.get('fotos', id); if (f && f.blob) fotoURL[id] = URL.createObjectURL(f.blob); }
+    if (fotoURL[id]) document.querySelectorAll(`[data-ph="${id}"]`).forEach(e => { if (!e.querySelector('img')) e.innerHTML = `<img src="${fotoURL[id]}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">`; });
+    else if (CFG.fotos && claveGemini() && !COLA_F.includes(id)) COLA_F.push(id);
+  }
+  procesarFotos();
+}
+let modeloImg = null;
+async function elegirModeloImg(key) {
+  if (modeloImg) return modeloImg;
+  const c = LS.get('menu_modelo_img', null); if (c && Date.now() - c.t < 7 * 864e5) return (modeloImg = c.m);
+  let m = 'gemini-2.5-flash-image';
+  try {
+    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': key } });
+    if (r.ok) { const j = await r.json(); const n = (j.models || []).map(x => x.name.replace('models/', '')).filter(x => /flash-image/.test(x) && !/preview/.test(x)); if (n.length) m = n.sort((a, b) => a.length - b.length)[0]; }
+  } catch (e) { }
+  LS.set('menu_modelo_img', { t: Date.now(), m }); return (modeloImg = m);
+}
+async function generarFoto(r) {
+  const key = claveGemini(); if (!key) throw new Error('Sin clave');
+  const model = await elegirModeloImg(key);
+  const ings = r.ing.filter(([k]) => !['especias', 'aceite', 'aceite_oliva', 'ajo', 'kion', 'soya', 'vinagre', 'curry', 'limon'].includes(k)).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k]) => E.ING(k).n.toLowerCase());
+  const prompt = `Fotografía gastronómica realista y apetitosa, formato cuadrado, de una porción de "${r.n}", preparada al estilo casero de Lima, Perú. Ingredientes que se ven: ${ings.join(', ')}. ${r.id.startsWith('batido') ? 'Servido en un vaso alto.' : 'Servido en un plato de cerámica.'} Vista desde arriba en ángulo de 45 grados, mesa de madera, luz natural suave, poca profundidad de campo. Sin texto, sin manos, sin personas, sin logos.`;
+  const body = { contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: '1:1' } } };
+  const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(body) });
+  const j = await res.json().catch(() => null);
+  if (!res.ok) { const e = new Error((j && j.error && j.error.message) || ('Error ' + res.status)); e.status = res.status; throw e; }
+  const part = (((j.candidates || [])[0] || {}).content || {}).parts?.find(p => p.inlineData);
+  if (!part) throw new Error('Gemini no devolvió imagen');
+  const blob = await dataURLToBlob('data:' + (part.inlineData.mimeType || 'image/png') + ';base64,' + part.inlineData.data);
+  const small = await shrink(blob, 720, 0.8);
+  await fdb.put('fotos', { id: r.id, blob: small, ts: Date.now() });
+  return small;
+}
+async function procesarFotos() {
+  if (generando || !COLA_F.length) return;
+  generando = true;
+  while (COLA_F.length) {
+    const id = COLA_F.shift(), r = E.RID[id]; if (!r) continue;
+    try { const b = await generarFoto(r); fotoURL[id] = URL.createObjectURL(b); document.querySelectorAll(`[data-ph="${id}"]`).forEach(e => e.innerHTML = `<img src="${fotoURL[id]}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">`); }
+    catch (e) {
+      COLA_F = [];
+      if (e.status === 400 || e.status === 403) { CFG.fotos = false; saveCfg(); toast('La clave de Gemini no permite crear fotos. Revisa Ajustes.', 4000); }
+      else if (e.status === 429) toast('Gemini pidió una pausa. Las fotos seguirán luego.', 3500);
+      break;
+    }
+    await sleep(400);
+  }
+  generando = false;
+}
+
+/* ============ cuestionario ============ */
+let OB = 0, D = null; // D: respuestas en edición
+const PASOS = ['objetivo', 'tienda', 'quien', 'presupuesto', 'comidas', 'dieta', 'nunca', 'semana', 'cocina'];
+function abrirOB(desde) {
+  D = JSON.parse(JSON.stringify(P || nuevoP()));
+  OB = desde || 0; $('app').classList.add('hidden'); $('prep').classList.add('hidden'); $('ob').classList.remove('hidden');
+  renderOB();
+}
+function okPaso() {
+  const k = PASOS[OB];
+  if (k === 'objetivo') return !!D.perfil.objetivo && D.perfil.peso > 30 && D.perfil.altura > 120 && D.perfil.edad > 12;
+  if (k === 'tienda') return !!D.tienda;
+  if (k === 'presupuesto') return D.presupuesto > 0;
+  if (k === 'comidas') return E.slotsActivos(D).length > 0;
+  if (k === 'cocina') return Object.values(D.equipos).some(Boolean);
+  return true;
+}
+function renderOB() {
+  const k = PASOS[OB], n = PASOS.length;
+  if (k === 'presupuesto' && !D.presupuesto) D.presupuesto = presuSugerido();
+  const head = `<div class="obtop"><div class="row"><button class="ico ghost" id="obB" aria-label="Atrás">‹</button><div class="brand"><img src="icon-192.png" alt="">Menú semanal</div><span class="cnt">${OB + 1} de ${n}</span></div>
+    <div class="segs">${PASOS.map((_, i) => `<i class="${i <= OB ? 'on' : ''}"></i>`).join('')}</div></div>`;
+  const body = '<div class="obbody">' + VISTA[k]() + '</div>';
+  const foot = `<div class="obfoot"><div class="in"><button class="pri big" id="obN" ${okPaso() ? '' : 'disabled'}>${OB === n - 1 ? 'Crear mi semana' : 'Continuar'}</button></div></div>`;
+  $('ob').innerHTML = head + body + foot;
+  $('obB').onclick = () => { if (OB > 0) { OB--; renderOB(); window.scrollTo(0, 0); } else if (P && PLAN) { $('ob').classList.add('hidden'); mostrarApp(); } };
+  $('obN').onclick = () => { if (!okPaso()) return; if (OB < n - 1) { OB++; renderOB(); window.scrollTo(0, 0); } else terminarOB(); };
+  (BIND[k] || (() => { }))();
+}
+const refrescaN = () => { const b = $('obN'); if (b) b.disabled = !okPaso(); };
+function presuSugerido() { const pers = E.personas(D), act = Math.max(1, E.slotsActivos(D).length); return Math.max(100, Math.round(pers * act * 7 * 4.2 * E.tienda(D)[2] / 10) * 10); }
+const tierPresu = pp => pp < 110 ? ['Ajustado', 'Los básicos sencillos hacen el trabajo pesado.'] : pp < 190 ? ['Cómodo', 'Más variedad de carnes y pescados.'] : pp < 320 ? ['Holgado', 'Ingredientes de mejor calidad cuando vale la pena.'] : ['Sin límite', 'Lo que se te antoje.'];
+
+const VISTA = {
+  objetivo() {
+    const pf = D.perfil, M = pf.objetivo ? E.metas(pf) : null;
+    const ch = (f, v, l, extra) => `<button class="chip${pf[f] === v ? ' on' : ''}" data-pf="${f}" data-v="${v}">${l}</button>`;
+    return `<h2>¿Cuál es tu objetivo?</h2><p class="sub">Con esto calculo tus calorías y la proteína mínima de cada día.</p>
+      <div class="stack">${[['bajar', 'Bajar grasa', 'Déficit moderado, mucha proteína para cuidar el músculo'], ['mantener', 'Mantener mi peso', 'Comer bien sin subir ni bajar'], ['ganar', 'Ganar músculo', 'Un pequeño superávit y proteína alta']].map(([v, l, s]) => `<button class="tile${pf.objetivo === v ? ' on' : ''}" data-obj="${v}"><span>${l}<small>${s}</small></span></button>`).join('')}</div>
+      <h3 style="margin-top:22px">Sobre ti</h3>
+      <div class="chips">${ch('sexo', 'h', 'Hombre')}${ch('sexo', 'm', 'Mujer')}</div>
+      <div class="g3" style="margin-top:6px"><div><label class="f" for="pE">Edad</label><input id="pE" type="number" inputmode="numeric" value="${pf.edad || ''}"></div>
+      <div><label class="f" for="pP">Peso (kg)</label><input id="pP" type="number" inputmode="decimal" value="${pf.peso || ''}"></div>
+      <div><label class="f" for="pA">Altura (cm)</label><input id="pA" type="number" inputmode="numeric" value="${pf.altura || ''}"></div></div>
+      <label class="f">Actividad</label><div class="chips">${ch('actividad', 'sedentario', 'Poca')}${ch('actividad', 'ligero', '1-3 días de ejercicio')}${ch('actividad', 'moderado', '3-5 días')}${ch('actividad', 'intenso', '6-7 días')}</div>
+      <div class="card" id="metaBox" style="margin-top:16px">${M ? `<div class="mute small">Tu meta diaria</div><div class="tot"><b class="num" style="color:var(--kcal)">${nf(M.kcal)} kcal</b><b class="num" style="color:var(--prot)">${M.prot} g proteína</b></div><div class="tiny mute" style="margin-top:4px">Gasto estimado ${nf(M.gasto)} kcal/día (metabolismo basal ${nf(M.tmb)} kcal).</div>` : '<span class="mute small">Elige tu objetivo para ver tu meta.</span>'}</div>`;
+  },
+  tienda() {
+    return `<h2>¿Dónde compras?</h2><p class="sub">Uso precios estimados de tu tienda para que la semana entre en tu presupuesto.</p>
+      <div class="g2">${E.TIENDAS.map(([k, n, , c]) => `<button class="tile store${D.tienda === k ? ' on' : ''}" data-tienda="${k}"><span class="dot" style="background:${c}"></span>${n}</button>`).join('')}</div>
+      <p class="tiny mute" style="margin-top:14px">Los precios son estimaciones con referencia de supermercados de Lima. En mercado suelen salir más baratos.</p>`;
+  },
+  quien() {
+    return `<h2>¿Quién come?</h2><div class="card" style="margin-top:16px"><div class="stepper"><button data-ad="-1" aria-label="Menos">−</button><div style="text-align:center"><b class="num">${D.adultos}</b><div class="mute small">${D.adultos === 1 ? 'adulto' : 'adultos'}</div></div><button data-ad="1" aria-label="Más">+</button></div>
+      <p class="small mute" style="text-align:center">Tus metas nutricionales siguen siendo tuyas, esté quien esté en la mesa.</p></div>
+      <div class="card" style="margin-top:12px"><div class="row"><b class="grow">¿Hay niños?</b><button class="sw${D.ninos > 0 ? ' on' : ''}" id="swN" aria-label="Hay niños"></button></div>
+      ${D.ninos > 0 ? `<div class="stepper"><button data-ni="-1" aria-label="Menos">−</button><div style="text-align:center"><b class="num">${D.ninos}</b><div class="mute small">${D.ninos === 1 ? 'niño' : 'niños'}</div></div><button data-ni="1" aria-label="Más">+</button></div>` : ''}</div>`;
+  },
+  presupuesto() {
+    const pers = E.personas(D), pp = D.presupuesto / pers, [t, d] = tierPresu(pp), min = Math.max(60, Math.round(pers * 70 / 10) * 10), max = Math.round(pers * 700 / 10) * 10;
+    const nC = E.slotsActivos(D).length * 7;
+    return `<h2 style="text-align:center;margin-top:30px">Presupuesto semanal de compras para todos</h2>
+      <div class="bignum num" id="pNum">S/ ${nf(D.presupuesto)}</div><p style="text-align:center" class="mute">por semana</p>
+      <p style="text-align:center">Unos <b>S/ ${nf(pp)}</b> por persona · ${String(pers).replace('.', ',')} ${pers === 1 ? 'persona' : 'personas'}</p>
+      <p style="text-align:center;margin-top:16px"><b>${t}</b><br><span class="mute small">${d}</span></p>
+      <input type="range" id="pR" min="${min}" max="${max}" step="10" value="${Math.min(max, Math.max(min, D.presupuesto))}" aria-label="Presupuesto semanal" style="margin-top:20px">
+      <div class="row small mute"><span class="grow">S/ ${nf(min)}</span><span>S/ ${nf(max)}</span></div>
+      <p style="text-align:center;color:var(--prot);font-weight:700;margin-top:14px">${nC} comidas en 7 días</p>`;
+  },
+  comidas() {
+    const c = D.comidas, M = E.metas(D.perfil), act = E.slotsActivos(D), sh = E.shares(D);
+    const prom = act.length ? Math.round(M.kcal / act.length) : 0;
+    const imgs = { desayuno: 'huevos_espinaca', almuerzo: c.almuerzoTipo === 'frio' ? 'quinoa_garbanzo' : 'arroz_pollo', cena: 'pollo_plancha' };
+    const meal = (k, l, desc) => `<div class="meal${c[k] ? ' on' : ''}"><div class="im">${A.plato(E.RID[imgs[k]], 192, 144)}</div><div><b>${l}</b>${desc ? `<div class="tiny mute">${desc}</div>` : ''}</div><button class="sw${c[k] ? ' on' : ''}" data-com="${k}" aria-label="${l}"></button></div>`;
+    let h = `<h2>¿Qué comidas planificamos?</h2><p class="sub">Desactiva lo que no quieras planificar.</p>`;
+    h += meal('desayuno', 'Desayuno');
+    h += meal('almuerzo', 'Almuerzo', c.almuerzoTipo === 'frio' ? 'Ensaladas, wraps y platos para llevar.' : c.almuerzoTipo === 'ambos' ? 'De todo un poco.' : 'Un plato cocinado, como una cena pequeña.');
+    if (c.almuerzo) h += `<div class="segc" style="grid-template-columns:repeat(3,1fr);margin:-4px 0 12px">${[['caliente', 'Caliente'], ['frio', 'Frío'], ['ambos', 'Ambos']].map(([v, l]) => `<button class="${c.almuerzoTipo === v ? 'on' : ''}" data-alm="${v}">${l}</button>`).join('')}</div>`;
+    h += meal('cena', 'Cena');
+    [['snack_m', 'Snack de media mañana'], ['snack_t', 'Snack de la tarde']].forEach(([k, l]) => {
+      h += `<div class="card" style="margin-bottom:10px"><div class="row"><b class="grow">${l}</b><button class="sw${c[k] ? ' on' : ''}" data-com="${k}" aria-label="${l}"></button></div>
+        ${c[k] ? `<div class="segc">${[['dulce', 'Dulce'], ['salado', 'Salado']].map(([v, t]) => `<button class="${c[k + '_tipo'] === v ? 'on' : ''}" data-snk="${k}|${v}">${t}</button>`).join('')}</div>` : ''}</div>`;
+    });
+    if (act.length) h += `<p class="small" style="color:var(--prot)">Cada comida planificada aporta unas <b>${nf(prom)} kcal</b> y <b>${Math.round(M.prot / act.length)} g</b> de proteína en promedio.</p>`;
+    return h;
+  },
+  dieta() {
+    const t = (k, l, s) => `<button class="tile${D.dieta === k ? ' on' : ''}" data-dieta="${k}"><span>${l}${s ? `<small>${s}</small>` : ''}</span></button>`;
+    const ex = [['cerdo', 'Sin cerdo', 'apto para halal'], ['res', 'Sin carne roja'], ['lacteo', 'Sin lácteos'], ['gluten', 'Sin gluten'], ['marisco', 'Sin mariscos'], ['huevo', 'Sin huevo'], ['frutoseco', 'Sin frutos secos']];
+    return `<h2>¿Alguna necesidad alimentaria?</h2><p class="sub">Elige todas las que correspondan.</p>
+      ${t('ninguna', 'Sin restricciones', 'Todos los alimentos de nuestra despensa')}
+      <h3>Tu dieta</h3><div class="g2">${t('vegetariano', 'Vegetariano')}${t('vegano', 'Vegano')}${t('pescetariano', 'Pescetariano')}</div>
+      <button class="tile${D.bajoCarbo ? ' on' : ''}" id="bCarb" style="margin-top:10px"><span>Bajo en carbohidratos<small>Sin arroz, pasta, pan ni papas en almuerzo y cena</small></span></button>
+      <p class="tiny mute" style="margin-top:8px">Vegetariano y vegano solo mantienen recetas aptas para esa dieta; pescetariano quita las carnes. Bajo en carbohidratos se combina con cualquiera.</p>
+      <h3>Excluidos</h3><div class="g2">${ex.map(([k, l, s]) => `<button class="tile${D.excl[k] ? ' on' : ''}" data-ex="${k}"><span>${l}${s ? `<small>${s}</small>` : ''}</span></button>`).join('')}</div>`;
+  },
+  nunca() {
+    const sugs = ['pimiento', 'champinones', 'lentejas', 'atun', 'cottage', 'espinaca', 'tofu', 'pota', 'palta', 'brocoli', 'garbanzo', 'soya_text', 'aceitunas', 'yuca', 'trucha', 'bonito'].filter(k => !D.nunca.includes(k));
+    return `<h2>¿Algo que no quieras ver nunca?</h2><p class="sub">Lo que descartes se quita de la despensa antes de planificar.</p>
+      <div class="chips sel">${D.nunca.map(k => `<button class="chip" data-nq="${k}">${esc(E.ING(k).n)} ✕</button>`).join('')}</div>
+      <input id="nQ" placeholder="Escribe un ingrediente…" autocomplete="off" style="margin-top:12px" aria-label="Buscar ingrediente">
+      <div class="sug" id="nS">${sugs.map(k => `<button data-ny="${k}">${esc(E.ING(k).n)}</button>`).join('')}</div>`;
+  },
+  semana() {
+    const pend = E.ESTILOS.filter(([k]) => D.gustos[k] === undefined);
+    if (!pend.length) return `<h2>¿Cómo quieres que sea la semana?</h2><p class="sub">Listo. Esto es lo que te gusta:</p>
+      <div class="chips">${E.ESTILOS.map(([k, l]) => `<span class="pill ${D.gustos[k] > 0 ? 'ok' : D.gustos[k] < 0 ? 'bad' : ''}">${D.gustos[k] > 0 ? '♥' : D.gustos[k] < 0 ? '✕' : '·'} ${l}</span>`).join('')}</div>
+      <button style="margin-top:16px;width:100%" id="swRe">Volver a elegir</button>`;
+    const [k, l] = pend[0];
+    const ej = E.R.filter(r => (r.est || []).includes(k) && !r.slots.includes('snack')).sort((a, b) => (b.slots.includes('almuerzo') - a.slots.includes('almuerzo'))).slice(0, 3);
+    return `<h2>¿Cómo quieres que sea la semana?</h2><p class="sub">Desliza a la derecha lo que comerías, a la izquierda lo que no.</p>
+      <div class="deck"><div class="card3" id="swc">${A.plato(ej[0] || E.R[0], 420, 520, { hero: true })}<span class="verd" id="swv"></span>
+      <div class="lbl"><b>${l}</b><span>${ej.map(r => esc(r.n)).join(' · ')}</span></div></div></div>
+      <div class="swbtns"><button id="swNo" aria-label="Menos">✕</button><span class="mute small" style="align-self:center">${E.ESTILOS.length - pend.length + 1} de ${E.ESTILOS.length}</span><button class="pri" id="swSi" aria-label="Te gusta">♥</button></div>`;
+  },
+  cocina() {
+    const ic = {
+      fogon: '<rect x="4" y="10" width="40" height="28" rx="4"/><circle cx="16" cy="22" r="6"/><circle cx="32" cy="22" r="6"/><path d="M10 34h28"/>',
+      horno: '<rect x="4" y="6" width="40" height="36" rx="4"/><rect x="10" y="16" width="28" height="18" rx="2"/><path d="M10 11h4M18 11h4"/>',
+      micro: '<rect x="3" y="10" width="42" height="28" rx="4"/><rect x="8" y="15" width="24" height="18" rx="2"/><path d="M38 17v2M38 24v2"/>',
+      freidora: '<path d="M10 12h28l-3 28H13z"/><path d="M14 8h20"/><path d="M18 24h12"/>',
+      olla_lenta: '<ellipse cx="24" cy="16" rx="18" ry="5"/><path d="M6 16v16a18 6 0 0 0 36 0V16"/><path d="M20 10h8"/>',
+      olla_presion: '<path d="M8 18h32v16a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6z"/><path d="M6 18h36"/><path d="M24 10v8M20 10h8"/>',
+      parrilla: '<rect x="6" y="14" width="36" height="22" rx="3"/><path d="M12 20h24M12 25h24M12 30h24"/>',
+      licuadora: '<path d="M14 6h20l-3 22H17z"/><rect x="12" y="28" width="24" height="12" rx="3"/><path d="M20 34h8"/>'
+    };
+    const sel = E.EQUIPOS.filter(([k]) => D.equipos[k]).map(([, l]) => l);
+    return `<h2>¿Qué hay en tu cocina?</h2><p class="sub">Toca lo que tienes. Cada receta se ajusta a eso.</p>
+      <div class="g3">${E.EQUIPOS.map(([k, l]) => `<button class="tile eq${D.equipos[k] ? ' on' : ''}" data-eq="${k}"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${ic[k]}</svg>${l}</button>`).join('')}
+      <div class="tile eq" style="background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.4);cursor:default"><span class="small" style="color:var(--ok)">Cocinas con</span><b class="small">${sel.join(', ') || '—'}</b></div></div>`;
+  }
+};
+const BIND = {
+  objetivo() {
+    const upd = () => { const M = E.metas(D.perfil); $('metaBox').innerHTML = D.perfil.objetivo ? `<div class="mute small">Tu meta diaria</div><div class="tot"><b class="num" style="color:var(--kcal)">${nf(M.kcal)} kcal</b><b class="num" style="color:var(--prot)">${M.prot} g proteína</b></div><div class="tiny mute" style="margin-top:4px">Gasto estimado ${nf(M.gasto)} kcal/día (metabolismo basal ${nf(M.tmb)} kcal).</div>` : ''; refrescaN(); };
+    document.querySelectorAll('[data-obj]').forEach(b => b.onclick = () => { D.perfil.objetivo = b.dataset.obj; renderOB(); });
+    document.querySelectorAll('[data-pf]').forEach(b => b.onclick = () => { D.perfil[b.dataset.pf] = b.dataset.v; renderOB(); });
+    [['pE', 'edad'], ['pP', 'peso'], ['pA', 'altura']].forEach(([i, f]) => $(i).oninput = () => { D.perfil[f] = Number($(i).value.replace(',', '.')) || 0; upd(); });
+  },
+  tienda() { document.querySelectorAll('[data-tienda]').forEach(b => b.onclick = () => { D.tienda = b.dataset.tienda; D.presupuesto = 0; renderOB(); }); },
+  quien() {
+    document.querySelectorAll('[data-ad]').forEach(b => b.onclick = () => { D.adultos = Math.max(1, Math.min(10, D.adultos + Number(b.dataset.ad))); D.presupuesto = 0; renderOB(); });
+    document.querySelectorAll('[data-ni]').forEach(b => b.onclick = () => { D.ninos = Math.max(0, Math.min(8, D.ninos + Number(b.dataset.ni))); D.presupuesto = 0; renderOB(); });
+    $('swN').onclick = () => { D.ninos = D.ninos > 0 ? 0 : 1; D.presupuesto = 0; renderOB(); };
+  },
+  presupuesto() {
+    $('pR').oninput = () => { D.presupuesto = Number($('pR').value); const pers = E.personas(D), pp = D.presupuesto / pers, [t, d] = tierPresu(pp);
+      $('pNum').textContent = 'S/ ' + nf(D.presupuesto); const ps = $('ob').querySelectorAll('.obbody > p'); ps[1].innerHTML = `Unos <b>S/ ${nf(pp)}</b> por persona · ${String(pers).replace('.', ',')} ${pers === 1 ? 'persona' : 'personas'}`; ps[2].innerHTML = `<b>${t}</b><br><span class="mute small">${d}</span>`; };
+  },
+  comidas() {
+    document.querySelectorAll('[data-com]').forEach(b => b.onclick = () => { D.comidas[b.dataset.com] = !D.comidas[b.dataset.com]; D.presupuesto = 0; renderOB(); });
+    document.querySelectorAll('[data-alm]').forEach(b => b.onclick = () => { D.comidas.almuerzoTipo = b.dataset.alm; renderOB(); });
+    document.querySelectorAll('[data-snk]').forEach(b => b.onclick = () => { const [k, v] = b.dataset.snk.split('|'); D.comidas[k + '_tipo'] = v; renderOB(); });
+  },
+  dieta() {
+    document.querySelectorAll('[data-dieta]').forEach(b => b.onclick = () => { D.dieta = D.dieta === b.dataset.dieta && b.dataset.dieta !== 'ninguna' ? 'ninguna' : b.dataset.dieta; renderOB(); });
+    $('bCarb').onclick = () => { D.bajoCarbo = !D.bajoCarbo; renderOB(); };
+    document.querySelectorAll('[data-ex]').forEach(b => b.onclick = () => { D.excl[b.dataset.ex] = !D.excl[b.dataset.ex]; renderOB(); });
+  },
+  nunca() {
+    document.querySelectorAll('[data-nq]').forEach(b => b.onclick = () => { D.nunca = D.nunca.filter(k => k !== b.dataset.nq); renderOB(); });
+    const bindS = () => document.querySelectorAll('[data-ny]').forEach(b => b.onclick = () => { if (!D.nunca.includes(b.dataset.ny)) D.nunca.push(b.dataset.ny); renderOB(); const q = $('nQ'); if (q) q.focus(); });
+    bindS();
+    $('nQ').oninput = () => {
+      const q = $('nQ').value.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+      const list = Object.keys(E.I).filter(k => k !== 'especias' && !D.nunca.includes(k) && (!q || E.ING(k).n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(q))).slice(0, 14);
+      $('nS').innerHTML = list.map(k => `<button data-ny="${k}">${esc(E.ING(k).n)}</button>`).join('') || '<span class="mute small">No está en la despensa.</span>';
+      bindS();
+    };
+  },
+  semana() {
+    const re = $('swRe'); if (re) { re.onclick = () => { D.gustos = {}; renderOB(); }; return; }
+    const c = $('swc'), v = $('swv'), est = E.ESTILOS.find(([k]) => D.gustos[k] === undefined)[0];
+    const votar = s => { c.style.transition = 'transform .3s'; c.style.transform = `translateX(${s > 0 ? 130 : -130}%) rotate(${s > 0 ? 18 : -18}deg)`; D.gustos[est] = s; setTimeout(renderOB, 260); };
+    $('swSi').onclick = () => votar(1); $('swNo').onclick = () => votar(-1);
+    let x0 = null, dx = 0;
+    c.addEventListener('pointerdown', e => { x0 = e.clientX; dx = 0; c.style.transition = 'none'; c.setPointerCapture(e.pointerId); });
+    c.addEventListener('pointermove', e => { if (x0 == null) return; dx = e.clientX - x0; c.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg)`; v.style.opacity = Math.min(1, Math.abs(dx) / 80); v.textContent = dx > 0 ? 'Te gusta' : 'Menos'; v.style.background = dx > 0 ? 'var(--ok)' : 'var(--bad)'; v.style.color = '#111'; });
+    const fin = () => { if (x0 == null) return; x0 = null; if (Math.abs(dx) > 90) votar(dx > 0 ? 1 : -1); else { c.style.transition = 'transform .25s'; c.style.transform = ''; v.style.opacity = 0; } };
+    c.addEventListener('pointerup', fin); c.addEventListener('pointercancel', fin);
+  },
+  cocina() { document.querySelectorAll('[data-eq]').forEach(b => b.onclick = () => { D.equipos[b.dataset.eq] = !D.equipos[b.dataset.eq]; renderOB(); }); }
+};
+
+async function terminarOB() {
+  D.metas = E.metas(D.perfil);
+  P = D; saveP();
+  $('ob').classList.add('hidden');
+  const pr = $('prep'); pr.classList.remove('hidden');
+  const act = E.slotsActivos(P), eq = E.EQUIPOS.filter(([k]) => P.equipos[k]).map(([, l]) => l).join(', ');
+  const filas = [['Objetivo', { bajar: 'Bajar grasa', mantener: 'Mantener', ganar: 'Ganar músculo' }[P.perfil.objetivo]], ['Mínimo de proteína', P.metas.prot + ' g'], ['Calorías', nf(P.metas.kcal) + ' kcal'], ['Comidas', String(act.length * 7)], ['Cocina', eq], ['Presupuesto', 'S/ ' + nf(P.presupuesto)]];
+  pr.innerHTML = `<div style="text-align:center"><img src="icon-192.png" alt="" style="width:64px;height:64px;border-radius:16px"></div><h2>Preparando tu semana</h2><p class="mute" style="text-align:center">Juntando tus objetivos, tus elecciones de comida y tu presupuesto.</p>
+    <div class="card" style="margin-top:18px">${filas.map(([l, v], i) => `<div class="pl" id="pl${i}"><span class="ck"></span><span>${l}</span><span class="v">${esc(v)}</span></div>`).join('')}</div>`;
+  for (let i = 0; i < filas.length; i++) { const el = $('pl' + i); el.classList.add('go'); await sleep(420); el.classList.remove('go'); el.classList.add('ok'); el.querySelector('.ck').textContent = '✓'; }
+  PLAN = E.crearPlan(P, hoy(), Date.now() % 1e9); savePlan(); LS.set(K.shop, {});
+  await sleep(350);
+  pr.classList.add('hidden'); DIA = 0; TAB = 'plan'; mostrarApp();
+  if (PLAN.costo > P.presupuesto * 1.02) toast('Tu semana cuesta un poco más que tu presupuesto. Revisa Compras.', 4000);
+}
+
+/* ============ app ============ */
+let TAB = 'plan', DIA = 0, VERSEMANA = false;
+function mostrarApp() { $('app').classList.remove('hidden'); render(); }
+const TABS = [['plan', 'Semana', '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'], ['compras', 'Compras', '<path d="M5 7h14l-1.5 12h-11z"/><path d="M9 7a3 3 0 0 1 6 0"/>'], ['recetas', 'Recetas', '<path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h6"/>'], ['ajustes', 'Ajustes', '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>']];
+function render() {
+  $('tabs').innerHTML = TABS.map(t => `<button class="${TAB === t[0] ? 'on' : ''}" data-tab="${t[0]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${t[2]}</svg>${t[1]}</button>`).join('');
+  $('main').innerHTML = TAB === 'plan' ? vPlan() : TAB === 'compras' ? vCompras() : TAB === 'recetas' ? vRecetas() : vAjustes();
+  hidratar();
+}
+function nutM(m) { const r = E.RID[m.rid]; return E.nutr(E.ingredientes(r, { subs: m.subs, bajoCarbo: P.bajoCarbo, auto: E.autoSubs(P), slot: m.slot }), m.f); }
+function diaTot(d) {
+  let plan = { kcal: 0, p: 0 }, comido = { kcal: 0, p: 0 }, n = 0, hechos = 0;
+  d.comidas.forEach(m => { if (!m.rid) return; if (m.skip) return; const x = nutM(m); plan.kcal += x.kcal; plan.p += x.p; n++; if (m.done) { hechos++; comido.kcal += x.kcal; comido.p += x.p; } });
+  (LOG[d.fecha] || []).forEach(f => { comido.kcal += f.kcal; comido.p += f.p || 0; plan.kcal += f.kcal; plan.p += f.p || 0; });
+  return { plan, comido, n, hechos };
+}
+function vPlan() {
+  if (!PLAN) return '<div class="empty">Aún no tienes semana.</div>';
+  const fin = parseYmd(PLAN.dias[6].fecha);
+  if (parseYmd(hoy()) > fin) return `<div class="card" style="margin-top:20px;text-align:center"><h2>Tu semana terminó</h2><p class="mute">Planifiquemos la siguiente con tus mismas preferencias.</p><button class="pri big" id="bNueva" style="margin-top:12px">Planificar nueva semana</button><button style="margin-top:10px;width:100%" id="bEditar">Cambiar mis respuestas antes</button></div>`;
+  const iHoy = PLAN.dias.findIndex(d => d.fecha === hoy());
+  if (DIA === null || DIA === undefined) DIA = Math.max(0, iHoy);
+  const d = PLAN.dias[DIA], t = diaTot(d), M = P.metas;
+  const f0 = parseYmd(PLAN.dias[0].fecha), f6 = fin;
+  let h = `<button class="fuera" id="bFuera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span><b>¿Comiste fuera? Hazle una foto al plato</b><br><span class="small mute">Calculo las calorías y las sumo a tu día.</span></span></button>`;
+  h += `<div class="row" style="margin-top:14px"><b class="grow">Esta semana <span class="mute" style="font-weight:400">${f0.getDate()} ${MES3[f0.getMonth()]} a ${f6.getDate()} ${MES3[f6.getMonth()]}</span></b><button class="chip${VERSEMANA ? ' on' : ''}" id="bVS" style="min-height:38px">Toda la semana</button></div>`;
+  h += `<div class="days">${PLAN.dias.map((x, i) => { const dd = parseYmd(x.fecha), tt = diaTot(x); return `<button class="${i === DIA && !VERSEMANA ? 'on' : ''}" data-dia="${i}">${DIA3[dd.getDay()]}<b>${dd.getDate()}</b><span class="ok">${tt.n && tt.hechos === tt.n ? '✓' : x.fecha === hoy() ? '•' : '&nbsp;'}</span></button>`; }).join('')}</div>`;
+  if (VERSEMANA) {
+    PLAN.dias.forEach((x, i) => { const dd = parseYmd(x.fecha), tt = diaTot(x); h += `<h3><span style="text-transform:capitalize">${E.DIAS[dd.getDay()]}</span> ${dd.getDate()} <span class="mute small" style="font-weight:400">${nf(tt.plan.kcal)} kcal · ${tt.plan.p} g proteína</span></h3>` + x.comidas.map((m, mi) => tarjeta(m, i, mi, true)).join(''); });
+  } else {
+    const dd = parseYmd(d.fecha);
+    h += `<div class="card" style="margin:6px 0 12px"><div class="row"><b class="grow" style="text-transform:capitalize">${d.fecha === hoy() ? 'Hoy, ' : ''}${E.DIAS[dd.getDay()]}</b><span class="num"><b>${nf(t.plan.kcal)}</b> kcal · <b>${t.plan.p}</b> g proteína</span></div>
+      <div class="mrow small" style="margin-top:8px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center"><span class="mute">Calorías</span><div class="bar"><i style="width:${Math.min(100, t.comido.kcal / M.kcal * 100)}%;background:linear-gradient(90deg,#F59E0B,var(--kcal))"></i></div><span class="num">${nf(t.comido.kcal)} / ${nf(M.kcal)}</span>
+      <span class="mute">Proteína</span><div class="bar"><i style="width:${Math.min(100, t.comido.p / M.prot * 100)}%;background:linear-gradient(90deg,#10B981,var(--prot))"></i></div><span class="num">${t.comido.p} / ${M.prot} g</span></div></div>`;
+    h += `<div class="row" style="margin-bottom:8px"><h3 class="grow" style="margin:0">Comidas de ${d.fecha === hoy() ? 'hoy' : 'este día'}</h3><span class="mute small">${t.hechos} de ${t.n} completadas</span></div>`;
+    h += d.comidas.map((m, mi) => tarjeta(m, DIA, mi)).join('');
+    const fu = LOG[d.fecha] || [];
+    if (fu.length) h += '<h3>Comiste fuera</h3>' + fu.map((f, i) => `<div class="card row" style="margin-bottom:8px"><span class="grow"><b>${esc(f.n)}</b><br><span class="small"><span style="color:var(--kcal)">${nf(f.kcal)} kcal</span> · <span style="color:var(--prot)">${f.p || 0} g proteína</span></span></span><button class="ico ghost danger" data-delf="${i}" aria-label="Quitar">✕</button></div>`).join('');
+  }
+  const costo = E.costoPlan(PLAN, P);
+  h += `<div class="card" style="margin-top:16px"><div class="row"><span class="grow mute small">Costo estimado de la semana</span><b class="num" style="color:${costo > P.presupuesto ? 'var(--warn)' : 'var(--ok)'}">S/ ${nf(costo)}</b><span class="mute small">de S/ ${nf(P.presupuesto)}</span></div></div>
+    <button style="width:100%;margin-top:10px" id="bRegen">Rehacer esta semana con otros platos</button>`;
+  return h;
+}
+function tarjeta(m, di, mi, compacta) {
+  if (!m.rid) return `<div class="card" style="margin-bottom:10px"><b>${E.SLOT_N[m.slot]}</b><p class="small mute">No encontré recetas con tus filtros para esta comida.</p></div>`;
+  const r = E.RID[m.rid], n = nutM(m);
+  const ico = { desayuno: '☀', almuerzo: '◐', cena: '☾', snack_m: '✦', snack_t: '✦' }[m.slot];
+  return `<div class="card mc${m.skip ? ' skip' : ''}"><div class="im">${im(r, 236, 236)}<button class="done${m.done ? ' on' : ''}" data-done="${di}|${mi}" aria-label="Marcar como comido">${m.done ? '✓' : ''}</button>${m.lote ? '<span class="x2">×2 esta semana</span>' : m.sobra ? '<span class="x2">Sobras</span>' : ''}</div>
+    <div><div class="tg"><span class="pill vio">${ico} ${E.SLOT_N[m.slot]}</span><span class="mute">◷ ${m.sobra ? '5' : r.t} min</span></div>
+    <h4>${esc(r.n)}</h4>${m.skip ? '<span class="pill">Saltada</span>' : `<span class="kc">${nf(n.kcal)} kcal</span> · <span class="pr">${n.p} g proteína</span>`}
+    <button class="vr" data-ver="${di}|${mi}">Ver receta</button></div></div>`;
+}
+
+/* ============ receta ============ */
+let RD = null; // {di, mi} o {rid, slot}
+function abrirReceta(ctx) { RD = Object.assign({ modo: 'tu' }, ctx); renderReceta(); $('rd').classList.remove('hidden'); $('rd').scrollTo(0, 0); document.body.style.overflow = 'hidden'; }
+function cerrarReceta() { $('rd').classList.add('hidden'); document.body.style.overflow = ''; RD = null; render(); }
+function ctxMeal() {
+  if (RD.di != null) return PLAN.dias[RD.di].comidas[RD.mi];
+  const r = E.RID[RD.rid], sh = E.shares(P), slot = RD.slot || (r.slots.includes('desayuno') ? 'desayuno' : r.slots.includes('snack') ? (P.comidas.snack_t ? 'snack_t' : 'snack_m') : 'almuerzo');
+  if (!RD.m) RD.m = { slot, rid: r.id, f: E.factorPara(r, P.metas.kcal * (sh[slot] || 0.3), { bajoCarbo: P.bajoCarbo, auto: E.autoSubs(P), slot }), subs: {} };
+  return RD.m;
+}
+function renderReceta() {
+  const m = ctxMeal(), r = E.RID[m.rid], opts = { subs: m.subs, bajoCarbo: P.bajoCarbo, auto: E.autoSubs(P), slot: m.slot };
+  const ings = E.ingredientes(r, opts), n = E.nutr(ings, m.f), pers = E.personas(P), fx = RD.modo === 'olla' ? m.f * pers : m.f;
+  const fav = FAV.includes(r.id);
+  let ctx = E.SLOT_N[m.slot].toUpperCase();
+  if (RD.di != null) { const dd = parseYmd(PLAN.dias[RD.di].fecha); ctx = E.DIAS[dd.getDay()].toUpperCase() + ' · ' + ctx; }
+  const quitados = P.bajoCarbo && (m.slot === 'almuerzo' || m.slot === 'cena') ? r.ing.filter(([k]) => E.ING(k).cats.includes('carbo')).map(([k]) => E.ING(k).n.toLowerCase()) : [];
+  const auto = E.autoSubs(P), autoUsados = r.ing.filter(([k]) => auto[k]).map(([k]) => E.ING(k).n.toLowerCase() + ' → ' + E.ING(auto[k]).n.toLowerCase());
+  const tim = s => { const mm = s.match(/(\d+)(?:\s*a\s*(\d+))?\s*min/); return mm ? `<br><button class="tmr" data-tmr="${mm[2] || mm[1]}">⏱ Temporizador ${mm[2] || mm[1]} min</button>` : ''; };
+  $('rd').innerHTML = `<div class="hero">${im(r, 680, 400, { hero: true })}<button class="xb" id="rdX" aria-label="Cerrar">‹</button></div>
+    <div class="body"><div class="ctx">${esc(ctx)}${m.sobra ? ' · SOBRAS' : ''}</div>
+    <div class="row" style="align-items:flex-start"><h2 class="grow">${esc(r.n)}</h2><button class="ico ghost" id="rdFav" aria-label="Favorita" style="font-size:24px;color:${fav ? 'var(--bad)' : 'var(--mute)'}">${fav ? '♥' : '♡'}</button></div>
+    <div class="mute">◷ ${r.t} min${m.sobra ? ' · solo recalentar (5 min)' : ''}</div>
+    <div class="mac"><span class="p">${n.p} g proteína</span><span class="k">${nf(n.kcal)} kcal</span><span>${n.c} g carbohidratos</span><span>${n.g} g grasa</span></div>
+    <button class="ghost" id="rdCalc" style="min-height:36px;padding:0;color:var(--vio)">≡ Cómo lo calculamos</button>
+    ${RD.di != null ? `<div class="grid2" style="margin-top:12px"><button id="rdCambiar">⟳ Cambiar este plato</button><button id="rdSaltar">${m.skip ? 'Volver a planificar' : 'Saltar o comer fuera'}</button></div>` : ''}
+    <div class="card" style="margin-top:16px"><div class="row"><h3 class="grow" style="margin:0">Ingredientes</h3><button class="chip" id="rdSub" style="min-height:38px">⇄ Cambiar un ingrediente</button></div>
+      <div class="segc" style="margin-top:12px"><button class="${RD.modo === 'tu' ? 'on' : ''}" data-modo="tu">Tu porción</button><button class="${RD.modo === 'olla' ? 'on' : ''}" data-modo="olla">Olla entera</button></div>
+      <p class="tiny mute" style="margin-top:8px">${RD.modo === 'olla' ? `Cantidades para todos: ${P.adultos} ${P.adultos === 1 ? 'adulto' : 'adultos'}${P.ninos ? ' y ' + P.ninos + (P.ninos === 1 ? ' niño' : ' niños') : ''}. Los macros de arriba son una porción: la tuya.` : 'Cantidades para tu porción, ajustada a tu meta.'}${m.lote ? ' Cocina el doble: la otra mitad es para mañana.' : ''}</p>
+      <ul class="ingl">${ings.map(([k, g, orig]) => `<li class="${k !== orig && !auto[orig] ? 'sub' : ''}"><span>${esc(E.ING(k).n)}</span><span>${E.cantidad(k, g * fx * (m.lote && RD.modo === 'olla' ? 2 : 1))}</span></li>`).join('')}</ul>
+      ${quitados.length ? `<p class="tiny" style="color:var(--warn);margin-top:8px">Bajo en carbohidratos: se quitó ${esc(quitados.join(', '))}. Omite esos pasos.</p>` : ''}
+      ${autoUsados.length ? `<p class="tiny mute" style="margin-top:8px">Cambio por tu dieta: ${esc(autoUsados.join('; '))}.</p>` : ''}</div>
+    <h3 style="margin-top:20px">Preparación</h3><ol class="steps">${r.pasos.map((s, i) => `<li data-paso="${i}">${esc(s)}${tim(s)}</li>`).join('')}</ol>
+    ${r.nota ? `<p class="small mute" style="margin-top:10px">${esc(r.nota)}</p>` : ''}
+    <p class="small mute" style="margin-top:14px">Costo estimado: S/ ${(n.cost * E.tienda(P)[2]).toFixed(2)} tu porción · S/ ${(n.cost * E.tienda(P)[2] * pers).toFixed(2)} para todos.</p>
+    ${RD.di != null ? `<button class="pri big" id="rdDone" style="margin-top:12px">${m.done ? '✓ Comida completada' : 'Marcar como comido'}</button>` : ''}</div>`;
+  hidratar();
+  $('rdX').onclick = cerrarReceta;
+  $('rdFav').onclick = () => { FAV = fav ? FAV.filter(x => x !== r.id) : FAV.concat(r.id); saveFav(); renderReceta(); };
+  document.querySelectorAll('[data-modo]').forEach(b => b.onclick = () => { RD.modo = b.dataset.modo; renderReceta(); });
+  document.querySelectorAll('.steps li').forEach(li => li.addEventListener('click', e => { if (e.target.closest('button')) return; li.classList.toggle('ok'); }));
+  document.querySelectorAll('[data-tmr]').forEach(b => b.onclick = () => iniciarTimer(Number(b.dataset.tmr)));
+  $('rdCalc').onclick = () => calcSheet(m, r, ings, n);
+  $('rdSub').onclick = () => subSheet(m, r);
+  const c = $('rdCambiar'); if (c) c.onclick = () => cambiarSheet();
+  const s = $('rdSaltar'); if (s) s.onclick = () => { if (m.skip) { m.skip = false; savePlan(); renderReceta(); } else saltarSheet(); };
+  const dn = $('rdDone'); if (dn) dn.onclick = () => { m.done = !m.done; savePlan(); renderReceta(); if (m.done) toast('¡Bien! Comida registrada'); };
+}
+function calcSheet(m, r, ings, n) {
+  const M = P.metas, sh = E.shares(P)[m.slot] || 0;
+  sheet(`<h3>Cómo lo calculamos</h3><p class="small mute">Sumamos cada ingrediente de tu porción, pesado en crudo, con la tabla de composición de alimentos (USDA y Tabla Peruana de Composición de Alimentos). Tu porción está ajustada para que esta comida aporte cerca del ${Math.round(sh * 100)} % de tu meta diaria de ${nf(M.kcal)} kcal.</p>
+    <div style="overflow-x:auto;margin-top:10px"><table class="calc"><thead><tr><th>Ingrediente</th><th>g</th><th>kcal</th><th>Prot.</th></tr></thead><tbody>
+    ${ings.filter(([k]) => k !== 'especias').map(([k, g]) => { const x = E.ING(k), q = g * m.f; return `<tr><td>${esc(x.n)}</td><td class="num">${Math.round(q)}</td><td class="num">${Math.round(x.kcal * q / 100)}</td><td class="num">${(x.p * q / 100).toFixed(1)}</td></tr>`; }).join('')}
+    <tr><th>Total</th><th></th><th class="num">${nf(n.kcal)}</th><th class="num">${n.p} g</th></tr></tbody></table></div>
+    <p class="tiny mute" style="margin-top:10px">Los valores son aproximados: cambian según la marca, el tamaño real de cada pieza y cuánto aceite queda en la sartén.</p>
+    <button class="pri big" data-close style="margin-top:12px">Entendido</button>`);
+}
+function subSheet(m, r) {
+  const opciones = r.ing.map(([k]) => [k, (E.sustitutos.find(s => s[0] === k) || []).slice(1).filter(x => { const c = E.ING(x).cats; const P2 = P; if (P2.dieta === 'vegano' && (c.includes('huevo') || c.includes('lacteo'))) return false; if ((P2.dieta === 'vegetariano' || P2.dieta === 'vegano') && (c.includes('ave') || c.includes('res') || c.includes('pescado') || c.includes('marisco'))) return false; return !(P2.nunca || []).includes(x); })]).filter(([, a]) => a.length);
+  sheet(`<h3>Cambiar un ingrediente</h3><p class="small mute">Elige por qué cambiarlo. Recalculo las calorías y la lista de compras.</p>
+    ${opciones.length ? opciones.map(([k, alts]) => `<div style="margin-top:12px"><b>${esc(E.ING((m.subs || {})[k] || k).n)}</b><div class="chips" style="margin-top:6px">${[k].concat(alts).map(x => `<button class="chip${((m.subs || {})[k] || k) === x ? ' on' : ''}" data-sb="${k}|${x}">${x === k ? 'Original' : esc(E.ING(x).n)}</button>`).join('')}</div></div>`).join('') : '<p class="mute">Esta receta no tiene cambios sugeridos.</p>'}
+    <button class="pri big" data-close style="margin-top:16px">Listo</button>`, (el) => {
+    el.querySelectorAll('[data-sb]').forEach(b => b.onclick = () => {
+      const [k, x] = b.dataset.sb.split('|'); m.subs = m.subs || {}; if (x === k) delete m.subs[k]; else m.subs[k] = x;
+      // si hay sobras de este plato, llevan el mismo cambio
+      if (RD.di != null) PLAN.dias.forEach(d => d.comidas.forEach(o => { if (o !== m && o.rid === m.rid && (o.sobra || m.sobra)) o.subs = Object.assign({}, m.subs); }));
+      if (RD.di != null) savePlan();
+      el.querySelectorAll(`[data-sb^="${k}|"]`).forEach(y => y.classList.toggle('on', y === b));
+      renderReceta();
+    });
+  });
+}
+function cambiarSheet() {
+  const alts = E.alternativas(PLAN, P, RD.di, RD.mi, 6);
+  sheet(`<h3>Cambiar este plato</h3><p class="small mute">Opciones que cumplen tu dieta, tu cocina y tu presupuesto.</p><div class="rlist" style="margin-top:10px">
+    ${alts.map(a => `<button class="card rl" data-alt="${a.r.id}"><div class="im">${im(a.r, 168, 168)}</div><div><b>${esc(a.r.n)}</b><div class="small"><span style="color:var(--kcal)">${nf(a.n.kcal)} kcal</span> · <span style="color:var(--prot)">${a.n.p} g proteína</span> · ◷ ${a.r.t} min</div></div></button>`).join('') || '<p class="mute">No hay otras opciones con tus filtros.</p>'}</div>
+    <button class="ghost" data-close style="width:100%;margin-top:10px">Cancelar</button>`, (el, close) => {
+    hidratar();
+    el.querySelectorAll('[data-alt]').forEach(b => b.onclick = () => {
+      const m = PLAN.dias[RD.di].comidas[RD.mi], viejo = m.rid, r = E.RID[b.dataset.alt], sh = E.shares(P)[m.slot];
+      const f = E.factorPara(r, P.metas.kcal * sh, { bajoCarbo: P.bajoCarbo, auto: E.autoSubs(P), slot: m.slot });
+      // las sobras del plato anterior se vuelven libres; las del nuevo no se crean automáticamente
+      PLAN.dias.forEach(d => d.comidas.forEach(o => { if (o !== m && o.rid === viejo && (o.sobra || m.lote) ) { o.rid = r.id; o.f = f; o.subs = {}; o.sobra = !!r.lote; if (!r.lote) o.sobra = false; } }));
+      m.rid = r.id; m.f = f; m.subs = {}; m.done = false; m.lote = !!r.lote && PLAN.dias.some(d => d.comidas.some(o => o !== m && o.rid === r.id && o.sobra));
+      if (m.sobra) m.sobra = false;
+      savePlan(); close(); renderReceta(); toast('Plato cambiado');
+    });
+  });
+}
+function saltarSheet() {
+  sheet(`<h3>Saltar o comer fuera</h3><div class="stack" style="margin-top:12px"><button class="big" id="sjS">Saltar esta comida</button><button class="pri big" id="sjF">Comí fuera: registrar lo que comí</button><button class="ghost" data-close>Cancelar</button></div><p class="tiny mute" style="margin-top:10px">Al saltarla se quita de la lista de compras.</p>`, (el, close) => {
+    const m = PLAN.dias[RD.di].comidas[RD.mi];
+    el.querySelector('#sjS').onclick = () => { m.skip = true; m.done = false; savePlan(); close(); cerrarReceta(); toast('Comida saltada'); };
+    el.querySelector('#sjF').onclick = () => { m.skip = true; m.done = false; savePlan(); close(); const f = PLAN.dias[RD.di].fecha; cerrarReceta(); comerFuera(f); };
+  });
+}
+
+/* temporizador */
+let TM = null;
+function beep() { try { const c = new (window.AudioContext || window.webkitAudioContext)(); [0, .35, .7].forEach(t => { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = 880; o.connect(g); g.connect(c.destination); g.gain.setValueAtTime(.25, c.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, c.currentTime + t + .3); o.start(c.currentTime + t); o.stop(c.currentTime + t + .3); }); } catch (e) { } }
+function iniciarTimer(min) {
+  if (TM) { clearInterval(TM.iv); TM.el.remove(); }
+  const fin = Date.now() + min * 60000, el = document.createElement('div'); el.id = 'timer'; document.body.appendChild(el);
+  const draw = () => { const s = Math.max(0, Math.round((fin - Date.now()) / 1000)); el.innerHTML = `⏱ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}<button id="tmX">${s ? 'Cancelar' : 'Listo'}</button>`; el.querySelector('#tmX').onclick = () => { clearInterval(TM.iv); el.remove(); TM = null; };
+    if (!s) { clearInterval(TM.iv); beep(); try { navigator.vibrate && navigator.vibrate([300, 150, 300]); } catch (e) { } toast('¡Tiempo!', 3000); } };
+  TM = { el, iv: setInterval(draw, 1000) }; draw();
+}
+
+/* comer fuera */
+const COMUN = [['Lomo saltado con arroz y papas', 850, 38], ['Pollo a la brasa ¼ con papas y ensalada', 1100, 55], ['Ceviche de pescado', 450, 45], ['Arroz chaufa', 900, 30], ['Ají de gallina con arroz', 800, 35], ['Menú: entrada y segundo', 1000, 40], ['Tallarín saltado', 850, 35], ['Causa limeña', 450, 15], ['Salchipapa', 950, 25], ['Hamburguesa con papas fritas', 1100, 40], ['Pizza (2 tajadas)', 600, 25], ['Sándwich de pollo', 450, 25], ['Anticuchos con papa', 550, 40], ['Chicharrón de pollo con papas', 950, 45], ['Tamal', 450, 12], ['Empanada de carne', 350, 12], ['Ensalada con pollo', 400, 30], ['Sushi (10 piezas)', 500, 20], ['Burrito', 800, 35], ['Seco con frejoles', 850, 40], ['Arroz con mariscos', 750, 35], ['Papa a la huancaína', 450, 12], ['Postre (torta o helado)', 400, 6], ['Gaseosa o jugo (500 ml)', 210, 0], ['Cerveza (botella de 620 ml)', 260, 2]];
+function comerFuera(fecha) {
+  fecha = fecha || (PLAN && PLAN.dias[DIA] ? PLAN.dias[DIA].fecha : hoy());
+  const k = claveGemini();
+  sheet(`<h3>¿Qué comiste?</h3>
+    ${k ? '<button class="pri big" id="cfFoto">Tomar foto del plato</button><p class="tiny mute" style="margin-top:6px">Gemini mira la foto y estima calorías y proteína.</p>' : '<p class="small mute">Con tu clave de Gemini (en Ajustes) también puedes calcularlo con una foto. Mientras, elige el plato más parecido:</p>'}
+    <div id="cfRes"></div>
+    <input id="cfQ" placeholder="Buscar plato…" style="margin-top:12px" aria-label="Buscar plato"><div class="rlist" id="cfL" style="margin-top:8px;gap:6px"></div>
+    <details style="margin-top:12px"><summary class="small" style="cursor:pointer">Escribirlo a mano</summary><div class="g3" style="margin-top:8px"><input id="cfN" placeholder="Plato" style="grid-column:1/-1"><input id="cfK" inputmode="numeric" placeholder="kcal"><input id="cfP" inputmode="numeric" placeholder="Proteína g"><button class="pri" id="cfOk">Agregar</button></div></details>
+    <button class="ghost" data-close style="width:100%;margin-top:10px">Cancelar</button>`, (el, close) => {
+    const add = (n, kcal, p) => { (LOG[fecha] = LOG[fecha] || []).push({ n, kcal: Math.round(kcal), p: Math.round(p || 0) }); saveLog(); close(); render(); toast('Agregado: ' + nf(kcal) + ' kcal'); };
+    const lista = q => { q = (q || '').toLowerCase(); el.querySelector('#cfL').innerHTML = COMUN.filter(c => !q || c[0].toLowerCase().includes(q)).map((c, i) => `<button class="card row" data-cm="${COMUN.indexOf(c)}" style="justify-content:space-between;min-height:52px;font-weight:600;text-align:left"><span>${c[0]}</span><span class="small" style="color:var(--kcal)">${c[1]} kcal</span></button>`).join(''); el.querySelectorAll('[data-cm]').forEach(b => b.onclick = () => { const c = COMUN[b.dataset.cm]; add(c[0], c[1], c[2]); }); };
+    lista(''); el.querySelector('#cfQ').oninput = e => lista(e.target.value);
+    el.querySelector('#cfOk').onclick = () => { const n = el.querySelector('#cfN').value.trim() || 'Comida fuera', kc = Number(el.querySelector('#cfK').value); if (!(kc > 0)) { toast('Escribe las calorías'); return; } add(n, kc, Number(el.querySelector('#cfP').value) || 0); };
+    const bf = el.querySelector('#cfFoto');
+    if (bf) bf.onclick = () => { const i = $('fFoto'); i.value = ''; i.onchange = async () => {
+      const f = i.files[0]; if (!f) return; const box = el.querySelector('#cfRes'); box.innerHTML = '<div class="card row" style="margin-top:10px"><span class="spin" style="width:22px;height:22px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--vio);animation:sp .8s linear infinite"></span> Calculando…</div>';
+      try { const r = await estimarFoto(f); box.innerHTML = `<div class="card" style="margin-top:10px"><b>${esc(r.plato)}</b><div class="small"><span style="color:var(--kcal)">${nf(r.kcal)} kcal</span> · <span style="color:var(--prot)">${r.proteina} g proteína</span> · ${r.carbohidratos} g carbos · ${r.grasa} g grasa</div>${r.nota ? `<p class="tiny mute">${esc(r.nota)}</p>` : ''}<div class="grid2" style="margin-top:8px"><button id="cfMenos">Comí la mitad</button><button class="pri" id="cfSi">Agregar</button></div></div>`;
+        box.querySelector('#cfSi').onclick = () => add(r.plato, r.kcal, r.proteina); box.querySelector('#cfMenos').onclick = () => add(r.plato + ' (mitad)', r.kcal / 2, r.proteina / 2);
+      } catch (e) { box.innerHTML = `<p class="small" style="color:var(--warn)">No se pudo calcular con la foto (${esc(e.message || 'error')}). Elige de la lista.</p>`; }
+    }; i.click(); };
+  });
+}
+async function estimarFoto(file) {
+  const key = claveGemini(), b = await shrink(file, 1400, 0.82), u = await blobToDataURL(b);
+  let model = LS.get('menu_modelo_txt', null);
+  if (!model) { model = 'gemini-2.5-flash'; try { const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': key } }); if (r.ok) { const j = await r.json(); const ver = n => parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/) || [0, 0])[1]); const c = (j.models || []).filter(x => (x.supportedGenerationMethods || []).includes('generateContent')).map(x => x.name.replace('models/', '')).filter(n => /^gemini-[\d.]+-flash/.test(n) && !/image|tts|audio|live|lite|exp|preview/.test(n)).sort((a, b) => ver(b) - ver(a)); if (c.length) model = c[0]; } } catch (e) { } LS.set('menu_modelo_txt', model); }
+  const prompt = 'Eres nutricionista en Lima, Perú. Mira la foto de este plato de comida y estima su contenido nutricional para la porción que se ve. Responde solo un JSON con: "plato" (nombre corto en español), "kcal" (número), "proteina" (g), "carbohidratos" (g), "grasa" (g), "nota" (una frase corta sobre cómo lo estimaste o qué no se ve). Si no es comida, pon kcal 0.';
+  const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }, { inlineData: { mimeType: 'image/jpeg', data: u.split(',')[1] } }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.2 } }) });
+  const j = await res.json().catch(() => null);
+  if (!res.ok) { if (res.status === 404) LS.set('menu_modelo_txt', null); throw new Error((j && j.error && j.error.message) || 'Error ' + res.status); }
+  const t = (((j.candidates || [])[0] || {}).content || {}).parts?.map(p => p.text || '').join('') || '{}';
+  const o = JSON.parse(t.replace(/^```json|```$/g, '').trim());
+  if (!(o.kcal > 0)) throw new Error('No parece comida');
+  return { plato: o.plato || 'Comida fuera', kcal: Math.round(o.kcal), proteina: Math.round(o.proteina || 0), carbohidratos: Math.round(o.carbohidratos || 0), grasa: Math.round(o.grasa || 0), nota: o.nota || '' };
+}
+
+/* ============ compras ============ */
+function vCompras() {
+  if (!PLAN) return '';
+  const secs = E.compras(PLAN, P), chk = LS.get(K.shop, {});
+  const tot = Object.values(secs).flat().reduce((a, x) => a + x.precio, 0), falta = Object.values(secs).flat().filter(x => !chk[x.k]).reduce((a, x) => a + x.precio, 0);
+  const orden = ['Verduras', 'Frutas', 'Carnes y aves', 'Pescados y mariscos', 'Huevos y lácteos', 'Panadería', 'Menestras y granos', 'Abarrotes', 'Condimentos y salsas'];
+  let h = `<h2>Lista de compras</h2><div class="card"><div class="row"><div class="grow"><div class="mute small">Estimado en ${esc(E.tienda(P)[1])}</div><div style="font-size:28px;font-weight:800" class="num">S/ ${nf(tot)}</div></div><div style="text-align:right"><div class="mute small">Presupuesto</div><b class="num" style="color:${tot > P.presupuesto ? 'var(--warn)' : 'var(--ok)'}">S/ ${nf(P.presupuesto)}</b></div></div>
+    <div class="bar" style="margin-top:8px"><i style="width:${Math.min(100, tot / P.presupuesto * 100)}%"></i></div><div class="tiny mute" style="margin-top:6px">Falta comprar: S/ ${nf(falta)} · Sal, pimienta y especias: revisa tu despensa.</div></div>
+    <div class="grid2" style="margin-top:10px"><button id="bShare">Compartir lista</button><button id="bLimpia">Desmarcar todo</button></div><div class="shop">`;
+  orden.filter(s => secs[s]).forEach(s => { h += `<h3>${s}</h3>` + secs[s].map(x => `<label class="${chk[x.k] ? 'ok' : ''}"><input type="checkbox" data-chk="${x.k}" ${chk[x.k] ? 'checked' : ''}><span>${esc(x.n)}</span><span class="q">${x.q}<br><span class="tiny">S/ ${x.precio.toFixed(2)}</span></span></label>`).join(''); });
+  return h + '</div>';
+}
+function textoLista() {
+  const secs = E.compras(PLAN, P), chk = LS.get(K.shop, {});
+  return 'Lista de compras de la semana\n' + Object.entries(secs).map(([s, a]) => '\n' + s.toUpperCase() + '\n' + a.filter(x => !chk[x.k]).map(x => '• ' + x.n + ': ' + x.q).join('\n')).join('\n');
+}
+
+/* ============ recetas ============ */
+let FILTRO = 'todas', BUSCA = '';
+function vRecetas() {
+  const f = FILTRO, q = BUSCA.toLowerCase();
+  const lista = E.R.filter(r => (f === 'todas' || (f === 'fav' ? FAV.includes(r.id) : f === 'desayuno' ? r.slots.includes('desayuno') : f === 'snack' ? r.slots.includes('snack') : r.slots.includes('almuerzo'))) && (!q || r.n.toLowerCase().includes(q)));
+  let h = `<h2>Recetas</h2><input id="rq" placeholder="Buscar receta…" value="${esc(BUSCA)}" aria-label="Buscar receta"><div class="chips" style="margin:10px 0">${[['todas', 'Todas'], ['desayuno', 'Desayunos'], ['fondo', 'Almuerzos y cenas'], ['snack', 'Snacks'], ['fav', '♥ Favoritas']].map(([k, l]) => `<button class="chip${f === k ? ' on' : ''}" data-fr="${k}">${l}</button>`).join('')}</div>`;
+  h += '<div class="rlist">' + lista.map(r => { const n = E.nutr(E.ingredientes(r, { auto: E.autoSubs(P) }), 1), ok = E.permitida(r, P, r.slots[0]); return `<button class="card rl" data-rec="${r.id}"><div class="im">${im(r, 168, 168)}</div><div><b>${esc(r.n)}</b><div class="small"><span style="color:var(--kcal)">${nf(n.kcal)} kcal</span> · <span style="color:var(--prot)">${n.p} g proteína</span> · ◷ ${r.t} min</div>${ok ? '' : '<span class="pill warn" style="margin-top:4px">No entra en tus filtros</span>'}</div></button>`; }).join('') + '</div>';
+  if (!lista.length) h += '<div class="empty">No hay recetas aquí todavía.</div>';
+  h += '<p class="tiny mute" style="margin-top:10px">Los valores de esta lista son de la receta base; al abrirla se ajustan a tu porción.</p>';
+  return h;
+}
+
+/* ============ ajustes ============ */
+function vAjustes() {
+  const M = P.metas, k = claveGemini();
+  return `<h2>Mi meta</h2><div class="card"><div class="tot"><b class="num" style="color:var(--kcal)">${nf(M.kcal)} kcal</b><b class="num" style="color:var(--prot)">${M.prot} g proteína</b></div>
+    <p class="small mute">${{ bajar: 'Bajar grasa', mantener: 'Mantener', ganar: 'Ganar músculo' }[P.perfil.objetivo]} · ${P.perfil.peso} kg · ${P.perfil.altura} cm · ${P.perfil.edad} años</p>
+    <div class="grid2" style="margin-top:8px"><button data-ob="0">Cambiar objetivo</button><button data-ob="1">Editar respuestas</button></div></div>
+    <h2>Semana</h2><div class="card stack"><button id="bNueva2">Planificar nueva semana desde hoy</button><p class="tiny mute">Usa tus mismas respuestas. La lista de compras se rehace.</p></div>
+    <h2>Fotos y comer fuera con Gemini</h2><div class="card"><p class="small">Con tu clave de Gemini, la app crea una foto real de cada plato la primera vez que lo ves (cada foto usa una fracción de centavo de tus créditos de Google y se guarda en el equipo) y calcula las calorías cuando comes fuera.</p>
+    <p class="small">${k ? ((CFG.key || '').trim() ? '<span class="pill ok">Clave guardada</span>' : '<span class="pill ok">Usando la clave de tus apps Gastos o Armario</span>') : '<span class="pill warn">Sin clave: se muestran ilustraciones</span>'}</p>
+    <label class="f" for="gK">Clave de Gemini</label><input id="gK" type="password" autocomplete="off" value="${esc(CFG.key || '')}" placeholder="AIza…">
+    <label class="row" style="margin-top:12px;gap:12px"><input type="checkbox" id="gF" ${CFG.fotos ? 'checked' : ''} style="width:24px;min-height:24px"> <span>Crear fotos de los platos automáticamente</span></label>
+    <div class="grid2" style="margin-top:12px"><button id="bKey">Guardar</button><button id="bTodas" ${k ? '' : 'disabled'}>Crear todas las fotos</button></div>
+    <p class="tiny mute" style="margin-top:8px" id="fotoInfo"></p></div>
+    <h2>Respaldo</h2><div class="card"><p class="small mute">Tus datos se guardan en este equipo. Descarga un respaldo para pasarlos a otro.</p><div class="grid2" style="margin-top:8px"><button id="bExp">Descargar respaldo</button><button id="bImp">Cargar respaldo</button></div></div>
+    <button class="ghost danger" id="bReset" style="width:100%;margin-top:14px">Borrar todo y empezar de cero</button>`;
+}
+
+/* ============ eventos ============ */
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b || b.closest('#ob')) return;
+  if (b.dataset.tab) { TAB = b.dataset.tab; render(); window.scrollTo(0, 0); }
+  else if (b.dataset.dia) { DIA = Number(b.dataset.dia); VERSEMANA = false; render(); }
+  else if (b.id === 'bVS') { VERSEMANA = !VERSEMANA; render(); }
+  else if (b.dataset.ver) { const [di, mi] = b.dataset.ver.split('|').map(Number); abrirReceta({ di, mi }); }
+  else if (b.dataset.done) { const [di, mi] = b.dataset.done.split('|').map(Number), m = PLAN.dias[di].comidas[mi]; if (m.skip) return; m.done = !m.done; savePlan(); render(); }
+  else if (b.dataset.rec) abrirReceta({ rid: b.dataset.rec });
+  else if (b.dataset.fr) { FILTRO = b.dataset.fr; render(); }
+  else if (b.dataset.delf) { const f = PLAN.dias[DIA].fecha; LOG[f].splice(Number(b.dataset.delf), 1); saveLog(); render(); }
+  else if (b.dataset.ob) abrirOB(Number(b.dataset.ob));
+  else if (b.id === 'bFuera') comerFuera();
+  else if (b.id === 'bRegen') confirmar('¿Rehacer la semana con otros platos? Se pierden los cambios que hiciste.', 'Rehacer', () => { PLAN = E.crearPlan(P, PLAN.inicio, (Date.now() % 1e9) + 7); savePlan(); LS.set(K.shop, {}); render(); toast('Semana nueva lista'); });
+  else if (b.id === 'bNueva' || b.id === 'bNueva2') { PLAN = E.crearPlan(P, hoy(), Date.now() % 1e9); savePlan(); LS.set(K.shop, {}); DIA = 0; TAB = 'plan'; render(); toast('Semana planificada'); }
+  else if (b.id === 'bEditar') abrirOB(0);
+  else if (b.id === 'bShare') { const t = textoLista(); if (navigator.share) { try { await navigator.share({ title: 'Lista de compras', text: t }); } catch (x) { } } else { try { await navigator.clipboard.writeText(t); toast('Lista copiada'); } catch (x) { toast('No se pudo copiar'); } } }
+  else if (b.id === 'bLimpia') { LS.set(K.shop, {}); render(); }
+  else if (b.id === 'bKey') { CFG.key = $('gK').value.trim(); CFG.fotos = $('gF').checked; saveCfg(); LS.set('menu_modelo_img', null); LS.set('menu_modelo_txt', null); modeloImg = null; render(); toast('Guardado'); }
+  else if (b.id === 'bTodas') {
+    const faltan = []; for (const r of E.R) if (!(await fdb.get('fotos', r.id))) faltan.push(r.id);
+    if (!faltan.length) { toast('Ya tienes todas las fotos'); return; }
+    confirmar('¿Crear ' + faltan.length + ' fotos con Gemini? Tarda unos minutos y usa una pequeña parte de tus créditos de Google.', 'Crear fotos', async () => {
+      CFG.fotos = true; saveCfg(); COLA_F = faltan; const info = $('fotoInfo'); procesarFotos();
+      const iv = setInterval(() => { const i = $('fotoInfo'); if (i) i.textContent = generando ? 'Creando fotos… faltan ' + (COLA_F.length + 1) : 'Listo.'; if (!generando) clearInterval(iv); }, 1500);
+    });
+  }
+  else if (b.id === 'bExp') {
+    const fotos = []; for (const f of await fdb.all('fotos')) fotos.push({ id: f.id, data: await blobToDataURL(f.blob) });
+    descargar(new Blob([JSON.stringify({ app: 'menu', v: 1, fecha: hoy(), P, PLAN, LOG, FAV, CFG: Object.assign({}, CFG, { key: '' }), fotos })], { type: 'application/json' }), 'menu-semanal-respaldo-' + hoy() + '.json');
+  }
+  else if (b.id === 'bImp') { const i = $('fImp'); i.value = ''; i.onchange = async () => {
+    try { const j = JSON.parse(await i.files[0].text()); if (j.app !== 'menu') throw 0;
+      confirmar('¿Reemplazar los datos de este equipo con el respaldo del ' + fechaCorta(j.fecha) + '?', 'Reemplazar', async () => { P = j.P; PLAN = j.PLAN; LOG = j.LOG || {}; FAV = j.FAV || []; saveP(); savePlan(); saveLog(); saveFav(); for (const f of j.fotos || []) await fdb.put('fotos', { id: f.id, blob: await dataURLToBlob(f.data) }); render(); toast('Respaldo cargado'); });
+    } catch (x) { toast('Ese archivo no es un respaldo del Menú'); } }; i.click(); }
+  else if (b.id === 'bReset') confirmar('¿Borrar tus respuestas, tu semana y tu historial?', 'Borrar todo', () => { [K.p, K.plan, K.log, K.fav, K.shop].forEach(k => localStorage.removeItem(k)); P = null; PLAN = null; LOG = {}; FAV = []; $('app').classList.add('hidden'); abrirOB(0); });
+});
+document.addEventListener('change', e => {
+  const c = e.target.closest('[data-chk]'); if (!c) return;
+  const s = LS.get(K.shop, {}); if (c.checked) s[c.dataset.chk] = 1; else delete s[c.dataset.chk]; LS.set(K.shop, s);
+  c.closest('label').classList.toggle('ok', c.checked);
+});
+document.addEventListener('input', e => { if (e.target.id === 'rq') { BUSCA = e.target.value; const pos = e.target.selectionStart; render(); const n = $('rq'); n.focus(); n.setSelectionRange(pos, pos); } });
+window.addEventListener('popstate', () => { if (RD) cerrarReceta(); });
+
+initInstall();
+if (P && PLAN) { const i = PLAN.dias.findIndex(d => d.fecha === hoy()); DIA = i >= 0 ? i : 0; mostrarApp(); } else abrirOB(0);
+}
+
+</script>
+</body>
+</html>
